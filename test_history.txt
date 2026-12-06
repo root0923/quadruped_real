@@ -1,0 +1,25 @@
+1. 起CAN+控制器
+    # 终端0（官方脚本，启动can口）
+    sudo bash ~/jezetek/ARX_X5/ARX_CAN/arx_can/arx_can1.sh
+
+    # 终端1
+    ros2 launch arx_x5_controller open_single_arm.launch.py
+
+    # 终端2：只读监控 10 秒，看 /arm_status 的 end_pos 是否在跳、数值是否合理
+    ros2 run go2_arm commissioning_check.py --duration 10
+
+2. 指令移动机械臂
+source ~/jezetek/env.sh
+ros2 run go2_arm commissioning_check.py --step-z 0.03
+
+3. 夹爪测试
+ros2 run go2_arm commissioning_check.py --test-gripper
+
+4. 相机测试，保存点云
+ros2 launch realsense2_camera rs_launch.py align_depth.enable:=true
+ros2 run go2_arm save_pointcloud.py
+
+5. 拖动模式测试
+ros2 run go2_arm commissioning_check.py --mode 3
+ros2 run go2_arm commissioning_check.py --mode 5
+ros2 run go2_arm commissioning_check.py --gripper-cmd 0

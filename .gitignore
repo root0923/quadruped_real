@@ -9,5 +9,24 @@ devel/
 __pycache__/
 *.py[cod]
 
-# IDE 实时数据库（文件持续变化，会破坏 git add）
-.vscode/browse.vc.db*
+# go2_arm 运行产物（日志、调试图、示教记录）
+Go2/data/
+
+# 我们节点的 Python 依赖（build.sh --deps 安装，真机上生成）
+.pydeps/
+
+# ===== 模型与训练产物（inference/ 与 FM9G4B-V/ 只入代码，权重和数据一律不入 git）=====
+FM9G4B-V/model/
+inference/FM9G4B-V/
+FM9G4B-V/finetune/*_dataset/
+FM9G4B-V/finetune/data_collection/
+FM9G4B-V/finetune/output_*/
+FM9G4B-V/finetune/test_*results*/
+FM9G4B-V/finetune/instruction_eval/
+FM9G4B-V/finetune/data.json
+FM9G4B-V/finetune/train_v*.json
+FM9G4B-V/finetune/multi_object_dataset_jiuge/
+FM9G4B-V/finetune/*.log
+
+# IDE 实时数据库（文件持续变化，会破坏 git add；任意层级，嵌套的 finetune/.vscode 里有一个 887M 的）
+**/.vscode/browse.vc.db*

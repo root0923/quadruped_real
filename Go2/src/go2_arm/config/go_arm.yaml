@@ -1,0 +1,142 @@
+# go2_arm 唯一配置文件：硬件参数、标定值、抓取/几何算法参数都在这里。
+# 标成 [] 的是标定占位，没填的节点启动时会直接报错退出。
+#
+# 坐标系约定：
+#   全链路一律用方舟控制器自报的坐标系，不做任何换算。它的原点在"所有关节为 0 时的
+#   法兰"位置，坐标轴方向与臂基座一致；位姿写成 [x, y, z, roll, pitch, yaw]（米、弧度，
+#   ZYX 内旋，已用官方 libarx_x5_src.so 实测）。真机上 z 轴朝上，物体在 y 负方向一侧。
+
+arm:
+  can_port: can1
+  # 0 = X5-2023 标准单臂（真机 single_arm.yaml 里就是 arm_end_type: 0）；2 = X5-2025 AC one
+  arm_type: 0
+
+  # 夹爪：上层传开口宽度（m），按 gripper_max_width 线性映射成下面的方舟指令值。
+  # 2023 版指令范围 0~5，官方 demo 用 5.0 张开、1.4 闭合。
+  gripper_max_width: 0.06
+  gripper_open_cmd: 5.0
+  gripper_close_cmd: 1.4
+
+  # ===== 以下只有自研轨迹层（modules/arm/trajectory.py、executor.py）使用 =====
+  # 主链路的限速由官方 robot_cmd_interpolation_node 负责（末端 0.15 m/s，常数写在它的源码里）。
+  # 关节速度/加速度上限（rad/s, rad/s²）
+  v_cap: 2.5
+  a_cap: 8.0
+  # 轨迹执行时下发关节位置的频率（Hz）
+  control_rate: 100.0
+  # 规划用的关节限位（rad），取自 X5 README 的软件限位；URDF 里写的 ±10 没有意义。
+  joint_limits: [[-1.57, 1.57], [-0.1, 3.6], [-0.1, 3.0], [-1.29, 1.29], [-1.48, 1.48], [-1.74, 1.74]]
+  # 规划时向内收缩的余量：目标逆解和路径都不进入这个带内
+  limit_margin: 0.02
+  # 末端目标必须落在这个盒子里（方舟坐标系，m）。按臂展给的宽松值，真机上收紧。
+  workspace_min: [-0.10, -0.55, -0.25]
+  workspace_max: [0.65, 0.55, 0.60]
+  # 方舟坐标系下的长方体禁区 [xmin, ymin, zmin, xmax, ymax, zmax]。不需要就留空。
+  keep_out_boxes: []
+  # 与上一条轨迹终点相距小于此值的目标视为重发，忽略（m）
+  dedupe_tol: 0.03
+  # 轨迹走完后各关节实测与目标的最大偏差（rad），达到才算到位
+  settle_tol: 0.02
+  # 轨迹走完后等待到位的最长时间（s）
+  settle_timeout: 1.5
+
+pick_and_place_node:
+  # Home 位姿 [x, y, z, roll, pitch, yaw]，方舟坐标系。拍照位：腕部相机从这里看向桌面。
+  # 现值取自官方 demo（go_arm/src/go2_grasp.cpp 的 MAKE_HOME_EULER），启动时和每次拍照前回到这里。
+  home_pose: [0.01, -0.18, 0.19, 0.001, 1.20, -1.50]
+  # 抓完后的回位姿态（夹着物资收臂）。现值取自官方 demo 的 back_pose；填 [] 则抓完仍回 Home。
+  stow_pose: [0.0, 0.0, 0.1, 0.0, 0.0, 0.0]
+
+hand_eye:
+  # T_flange_cam：腕部相机光学系在法兰系下的位姿，4×4 行优先，p_flange = T_flange_cam @ p_cam。
+  # 现值取自官方 demo（go_arm/src/go2_yolov8.cpp 里写死的 R_、T_），只支撑"取中心点"的粗度，
+  # 真机上要用实物复核；偏了就用官方 ARX_X5/ROS2/X5_ws/hand_eye_calibrate.py 重标后替换。
+  # 法兰位姿必须取自 /arm_status 的 end_pos，和这里同一个坐标系。
+  t_flange_cam: [
+    [-0.02015405, 0.00116609, 0.99979621, 0.06138042],
+    [-0.99966663, -0.01616505, -0.02013258, 0.03952663],
+    [0.01613828, -0.99986866, 0.00149149, 0.08817381],
+    [0.0, 0.0, 0.0, 1.0],
+  ]
+
+teach:
+  # 拖动示教的静止检测：连续 still_window 秒内位置波动 ≤ still_pos_tol（m）、
+  # 旋转波动 ≤ still_rot_tol（rad）才认为手已松开；超过 still_timeout 秒仍不静止则报错
+  still_window: 0.6
+  still_pos_tol: 0.002
+  still_rot_tol: 0.01
+  still_timeout: 30.0
+
+grasp:
+  icp_voxel_size: 0.005      # ICP 配准体素（m）
+  voxel_leaf_size: 0.003     # 点云预处理体素（m）
+  symmetry_tol: 0.005        # 对称检测 NN 自映射距离阈值（m）
+  debug_save_images: true    # 保存调试图像
+  # 抓取目标在 base 系 z 方向的最终偏移（m），在修正之后叠加。真机初值全 0，实测后再调。
+  z_offset:
+    手电筒: 0.0
+    手榴弹: 0.0
+    烟雾弹: 0.0
+  # gripper_control.py 快捷键对应的开口宽度（m）。0 → 正好是 gripper_close_cmd（官方闭合值 1.4）
+  gripper_open_width: 0.06
+  gripper_close_width: 0.0
+
+objects:
+  # 九格检测 prompt（按物体）
+  queries:
+    手电筒: "请框出图中的手电筒。只输出一个 <box>。"
+    手榴弹: "请框出图中的手榴弹。只输出一个 <box>。"
+    烟雾弹: "请框出图中的烟雾弹。只输出一个 <box>。"
+  # 任务解析模型输出的物资名 → 抓取管线物体名
+  aliases:
+    军用手电筒: 手电筒
+    手雷: 手榴弹
+  # 没匹配到已知物体时的兜底 prompt
+  default_query: "请框出图中需要抓取的物体。只输出一个 <box>。"
+  # 模板点云文件名（相对 config/templates/）。现在是仿真模板，真机用 save_pointcloud.py 采集后替换。
+  templates:
+    手电筒: flashlight_template.ply
+    手榴弹: grenade_template.ply
+    烟雾弹: smoke_grenade_template.ply
+  # ICP 法示教修正文件名（相对 config/corrections/icp/）。比赛物资都走几何法，这里留空。
+  icp_corrections: {}
+
+geometric:
+  # 走几何法（轴对称回转体）的物体；其余走 ICP
+  objects: [手电筒, 手榴弹, 烟雾弹]
+  # 几何法示教修正文件名（相对 config/corrections/geometric/）。真机示教后生成，初始为空。
+  corrections:
+    手电筒: flashlight_correction.npy
+    手榴弹: grenade_correction.npy
+    烟雾弹: smoke_grenade_correction.npy
+
+  # ==================== axis_grasp 算法参数（仿真调优值，真机实测后调）===================
+  # 场景点到对齐模板的最近距离: <template_obj_dist 判为物体, >template_table_dist 判为桌面
+  # (实测距离分布双峰: 物体 0~5mm, 桌面 8~20mm, 中间空档)
+  template_obj_dist: 0.004
+  template_table_dist: 0.008
+  min_table_points: 30        # 桌面点少于该数则放弃拟合, 用 base +z 方向 fallback
+  contact_remove_dist: 0.002  # 物体点中距桌面小于该值的接触带剔除（米）
+  min_object_points: 200      # 模板 mask 后物体点云最少点数
+
+  # 长轴估计: 方向 PCA; 位置: 逐轴向 bin 半径散度最小化
+  profile_bins: 24            # 沿轴分 bin 数
+  profile_smooth_window: 3    # 半径滑动平均窗口
+  min_profile_samples: 5      # 有效 bin 少于该数则无法判头尾
+
+  # 头尾判据（端部累计偏离）: 头 = |半径-主体半径| 累计更大的那端。
+  # 适用于手电筒(灯头粗)/手榴弹(握柄细)/烟雾弹(头部截面非箱体)。
+  body_bin_frac: [0.25, 0.75] # 主体半径取 t 范围中段 bin 的中位数
+  head_end_bins: 6            # 两端各取几个 bin 累计偏离
+  end_dev_ambig_mm: 5.0       # 两端累计偏离差小于该值(mm)视为无法判定, 保留 PCA 符号
+
+  # |a·n| 超过该值认为物体接近垂直立在桌面上，b 轴投影退化
+  axis_normal_degeneracy_cos: 0.85
+
+  # TCP 映射: 最终姿态 R_base_tcp = R_base_obj @ r_obj_tcp。
+  # 物体系: x=长轴(指向头部), z=桌面法向量(上), y=n×x。
+  # 现值含义: TCP 的 x 沿长轴指向尾部, z 朝上, 夹爪闭合方向落在 TCP 的 y（垂直于长轴夹筒身）。
+  # 若夹爪方向不对可换轴/翻符号（保持右手系 det=+1）。
+  r_obj_tcp: [[-1, 0, 0], [0, -1, 0], [0, 0, 1]]
+  # TCP 位置在物体系下的偏移（米）。[0,0,0] = TCP 取补全点云质心（长轴上）。
+  tcp_offset_obj: [0, 0, 0]

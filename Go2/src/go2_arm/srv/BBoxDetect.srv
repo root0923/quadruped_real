@@ -1,0 +1,9 @@
+# Service for BBOX detection using FM9G model
+# Request
+sensor_msgs/Image image
+string query
+---
+# Response
+bool success
+string error_message
+int32[4] bbox_xyxy  # [x1, y1, x2, y2]
