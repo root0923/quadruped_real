@@ -1,0 +1,13 @@
+# colcon / catkin 编译产物（仓库只放源码，用前自行 colcon build）
+build/
+install/
+log/
+devel/
+.catkin_workspace
+
+# Python
+__pycache__/
+*.py[cod]
+
+# IDE 实时数据库（文件持续变化，会破坏 git add）
+.vscode/browse.vc.db*
