@@ -123,6 +123,16 @@ def _number(section, prefix, key, minimum=None, exclusive=False):
     return float(_typed(section, prefix, key, check, expect))
 
 
+def _integer(section, prefix, key, minimum=None, exclusive=False):
+    def check(v):
+        if not _is_number(v) or v != int(v):
+            return False
+        return minimum is None or (v > minimum if exclusive else v >= minimum)
+
+    expect = "整数" if minimum is None else ("> %s 的整数" % minimum if exclusive else "≥ %s 的整数" % minimum)
+    return int(_typed(section, prefix, key, check, expect))
+
+
 def _vector(section, prefix, key, n):
     def check(v):
         return isinstance(v, (list, tuple)) and len(v) == n and all(_is_number(e) for e in v)
@@ -258,11 +268,15 @@ def grasp_settings(cfg):
 
 
 _GEOMETRIC_NUMBERS = [
-    ("template_obj_dist", True), ("template_table_dist", True), ("min_table_points", False),
-    ("contact_remove_dist", True), ("min_object_points", False), ("profile_bins", False),
-    ("profile_smooth_window", False), ("min_profile_samples", False),
-    ("head_end_bins", False), ("end_dev_ambig_mm", False),
+    ("template_obj_dist", True), ("template_table_dist", True),
+    ("contact_remove_dist", True), ("end_dev_ambig_mm", True),
     ("axis_normal_degeneracy_cos", False),
+]
+
+# 计数型参数必须是整数：numpy 新版不再接受 float 当 bin 数/窗口长度
+_GEOMETRIC_INTEGERS = [
+    ("min_table_points", False), ("min_object_points", False), ("profile_bins", False),
+    ("profile_smooth_window", False), ("min_profile_samples", False), ("head_end_bins", False),
 ]
 
 
@@ -273,7 +287,11 @@ def geometric_settings(cfg):
     for key, positive in _GEOMETRIC_NUMBERS:
         out[key] = _number(s, "geometric", key,
                            minimum=0.0 if positive else None,
-                           exclusive=positive and key not in ("axis_normal_degeneracy_cos",))
+                           exclusive=positive)
+    for key, positive in _GEOMETRIC_INTEGERS:
+        out[key] = _integer(s, "geometric", key,
+                            minimum=0.0 if positive else None,
+                            exclusive=positive)
     out["body_bin_frac"] = _vector(s, "geometric", "body_bin_frac", 2)
 
     def is_rotation3(v):

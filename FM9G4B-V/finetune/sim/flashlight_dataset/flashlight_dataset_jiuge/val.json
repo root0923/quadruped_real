@@ -1,0 +1,268 @@
+[
+  {
+    "id": "122",
+    "image": "./flashlight_dataset/session_20260920_162237/images/flashlight_000037.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n请标注手电筒的位置。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>540 308 640 577</box>"
+      }
+    ]
+  },
+  {
+    "id": "149",
+    "image": "./flashlight_dataset/session_20260920_170842/images/flashlight_000001.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n定位图中的手电筒位置。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>79 2 225 370</box>"
+      }
+    ]
+  },
+  {
+    "id": "194",
+    "image": "./flashlight_dataset/session_20260920_170842/images/flashlight_000046.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n找出图中的手电筒并框出来。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>703 237 782 508</box>"
+      }
+    ]
+  },
+  {
+    "id": "193",
+    "image": "./flashlight_dataset/session_20260920_170842/images/flashlight_000045.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n图中的手电筒在哪里？请用边界框标出。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>464 437 590 812</box>"
+      }
+    ]
+  },
+  {
+    "id": "80",
+    "image": "./flashlight_dataset/session_20260920_161606/images/flashlight_000010.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n手电筒在图中的什么位置？"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>925 2 1000 406</box>"
+      }
+    ]
+  },
+  {
+    "id": "182",
+    "image": "./flashlight_dataset/session_20260920_170842/images/flashlight_000034.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n请检测图像中的手电筒并返回其边界框坐标。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>362 277 454 577</box>"
+      }
+    ]
+  },
+  {
+    "id": "192",
+    "image": "./flashlight_dataset/session_20260920_170842/images/flashlight_000044.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n识别并定位图中的手电筒。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>481 214 559 522</box>"
+      }
+    ]
+  },
+  {
+    "id": "148",
+    "image": "./flashlight_dataset/session_20260920_170842/images/flashlight_000000.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n请检测图像中的手电筒并返回其边界框坐标。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>335 8 431 368</box>"
+      }
+    ]
+  },
+  {
+    "id": "14",
+    "image": "./flashlight_dataset/session_20260920_155246/images/flashlight_000007.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n请框出图中的手电筒。只输出一个 <box>。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>826 235 935 585</box>"
+      }
+    ]
+  },
+  {
+    "id": "55",
+    "image": "./flashlight_dataset/session_20260920_160155/images/flashlight_000016.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n请标注手电筒的位置。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>614 389 879 808</box>"
+      }
+    ]
+  },
+  {
+    "id": "75",
+    "image": "./flashlight_dataset/session_20260920_161606/images/flashlight_000005.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n定位图中的手电筒位置。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>381 187 475 539</box>"
+      }
+    ]
+  },
+  {
+    "id": "48",
+    "image": "./flashlight_dataset/session_20260920_160155/images/flashlight_000009.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n定位图中的手电筒位置。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>615 420 789 743</box>"
+      }
+    ]
+  },
+  {
+    "id": "39",
+    "image": "./flashlight_dataset/session_20260920_160155/images/flashlight_000000.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n请检测图像中的手电筒并返回其边界框坐标。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>459 195 621 527</box>"
+      }
+    ]
+  },
+  {
+    "id": "186",
+    "image": "./flashlight_dataset/session_20260920_170842/images/flashlight_000038.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n请检测图像中的手电筒并返回其边界框坐标。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>154 6 314 431</box>"
+      }
+    ]
+  },
+  {
+    "id": "169",
+    "image": "./flashlight_dataset/session_20260920_170842/images/flashlight_000021.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n手电筒在图中的什么位置？"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>703 435 789 716</box>"
+      }
+    ]
+  },
+  {
+    "id": "142",
+    "image": "./flashlight_dataset/session_20260920_165612/images/flashlight_000007.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n定位图中的手电筒位置。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>318 254 400 545</box>"
+      }
+    ]
+  },
+  {
+    "id": "108",
+    "image": "./flashlight_dataset/session_20260920_162237/images/flashlight_000023.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n找出图中的手电筒并框出来。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>328 187 414 470</box>"
+      }
+    ]
+  },
+  {
+    "id": "73",
+    "image": "./flashlight_dataset/session_20260920_161606/images/flashlight_000003.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n找出图中的手电筒并框出来。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>304 183 407 583</box>"
+      }
+    ]
+  },
+  {
+    "id": "116",
+    "image": "./flashlight_dataset/session_20260920_162237/images/flashlight_000031.jpg",
+    "conversations": [
+      {
+        "role": "user",
+        "content": "<image>\n找出图中的手电筒并框出来。"
+      },
+      {
+        "role": "assistant",
+        "content": "手电筒位于 <box>610 341 687 629</box>"
+      }
+    ]
+  }
+]

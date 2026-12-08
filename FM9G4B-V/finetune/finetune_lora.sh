@@ -13,9 +13,9 @@ MASTER_PORT=6012
 # 模型路径（相对路径，上三级到code目录）
 MODEL="../model"
 
-# 数据路径（检测数据 + 语义任务数据合并）
-TRAIN_DATA="./multi_object_dataset_jiuge/train_combined_v2.json"
-EVAL_DATA="./multi_object_dataset_jiuge/val_combined.json"
+# 数据路径（检测数据 + 语义任务数据合并；v3：单类烟雾弹、无巡线、点表直给 yaw、坐标抖动）
+TRAIN_DATA="./multi_object_dataset_jiuge/train_combined_v3.json"
+EVAL_DATA="./multi_object_dataset_jiuge/val_combined_v3.json"
 
 # 输出目录
 OUTPUT_DIR="./output_combined_lora_v5"

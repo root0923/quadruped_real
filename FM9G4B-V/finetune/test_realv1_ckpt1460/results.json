@@ -1,0 +1,779 @@
+[
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 262 231 698 493</box>",
+    "box_norm": [
+      262.0,
+      231.0,
+      698.0,
+      493.0
+    ],
+    "box_xyxy": [
+      188,
+      295,
+      502,
+      631
+    ],
+    "image_size": [
+      720,
+      1280
+    ],
+    "error": null,
+    "id": "real_test_me_001",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/0b843687ca29714e94f1c72731b87d8e_frame_001.jpg",
+    "ground_truth_norm": [
+      260.0,
+      274.0,
+      661.0,
+      473.0
+    ],
+    "ground_truth_xyxy": [
+      187,
+      350,
+      475,
+      605
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 527 357 649 717</box>",
+    "box_norm": [
+      527.0,
+      357.0,
+      649.0,
+      717.0
+    ],
+    "box_xyxy": [
+      674,
+      257,
+      830,
+      516
+    ],
+    "image_size": [
+      1280,
+      720
+    ],
+    "error": null,
+    "id": "real_test_me_003",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/9050c89b9163dc387e347aa737bb8f49_frame_003.jpg",
+    "ground_truth_norm": [
+      530.0,
+      343.0,
+      637.0,
+      693.0
+    ],
+    "ground_truth_xyxy": [
+      678,
+      246,
+      815,
+      498
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 527 410 648 815</box>",
+    "box_norm": [
+      527.0,
+      410.0,
+      648.0,
+      815.0
+    ],
+    "box_xyxy": [
+      674,
+      295,
+      829,
+      586
+    ],
+    "image_size": [
+      1280,
+      720
+    ],
+    "error": null,
+    "id": "real_test_me_004",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/9050c89b9163dc387e347aa737bb8f49_frame_004.jpg",
+    "ground_truth_norm": [
+      531.0,
+      389.0,
+      640.0,
+      767.0
+    ],
+    "ground_truth_xyxy": [
+      679,
+      280,
+      819,
+      552
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 439 186 557 604</box>",
+    "box_norm": [
+      439.0,
+      186.0,
+      557.0,
+      604.0
+    ],
+    "box_xyxy": [
+      561,
+      133,
+      712,
+      434
+    ],
+    "image_size": [
+      1280,
+      720
+    ],
+    "error": null,
+    "id": "real_test_me_005",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/a2784768139e895ff3a09be0d2086f99_frame_005.jpg",
+    "ground_truth_norm": [
+      435.0,
+      186.0,
+      537.0,
+      606.0
+    ],
+    "ground_truth_xyxy": [
+      556,
+      133,
+      687,
+      436
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 234 538 416 976</box>",
+    "box_norm": [
+      234.0,
+      538.0,
+      416.0,
+      976.0
+    ],
+    "box_xyxy": [
+      299,
+      387,
+      532,
+      702
+    ],
+    "image_size": [
+      1280,
+      720
+    ],
+    "error": null,
+    "id": "real_test_me_004",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/a8945430c8c5f456505becb7f5df35ac_frame_004.jpg",
+    "ground_truth_norm": [
+      209.0,
+      501.0,
+      430.0,
+      1000.0
+    ],
+    "ground_truth_xyxy": [
+      267,
+      360,
+      550,
+      720
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 427 409 577 760</box>",
+    "box_norm": [
+      427.0,
+      409.0,
+      577.0,
+      760.0
+    ],
+    "box_xyxy": [
+      546,
+      294,
+      738,
+      547
+    ],
+    "image_size": [
+      1280,
+      720
+    ],
+    "error": null,
+    "id": "real_test_me_010",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/df8b9c83aeea171f52a46e2761b65cb7_frame_010.jpg",
+    "ground_truth_norm": [
+      408.0,
+      394.0,
+      570.0,
+      733.0
+    ],
+    "ground_truth_xyxy": [
+      522,
+      283,
+      729,
+      527
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 520 496 714 838</box>",
+    "box_norm": [
+      520.0,
+      496.0,
+      714.0,
+      838.0
+    ],
+    "box_xyxy": [
+      332,
+      238,
+      456,
+      402
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000028",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_090703_img_000028.jpg",
+    "ground_truth_norm": [
+      503.0,
+      562.0,
+      698.0,
+      873.0
+    ],
+    "ground_truth_xyxy": [
+      321,
+      269,
+      446,
+      419
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 673 596 792 896</box>",
+    "box_norm": [
+      673.0,
+      596.0,
+      792.0,
+      896.0
+    ],
+    "box_xyxy": [
+      430,
+      286,
+      506,
+      430
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000034",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_090703_img_000034.jpg",
+    "ground_truth_norm": [
+      675.0,
+      575.0,
+      784.0,
+      877.0
+    ],
+    "ground_truth_xyxy": [
+      432,
+      276,
+      501,
+      420
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 794 467 934 825</box>",
+    "box_norm": [
+      794.0,
+      467.0,
+      934.0,
+      825.0
+    ],
+    "box_xyxy": [
+      508,
+      224,
+      597,
+      396
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000002",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_092420_img_000002.jpg",
+    "ground_truth_norm": [
+      794.0,
+      440.0,
+      925.0,
+      798.0
+    ],
+    "ground_truth_xyxy": [
+      508,
+      211,
+      592,
+      383
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 863 744 998 1000</box>",
+    "box_norm": [
+      863.0,
+      744.0,
+      998.0,
+      1000.0
+    ],
+    "box_xyxy": [
+      552,
+      357,
+      638,
+      480
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000006",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_093600_img_000006.jpg",
+    "ground_truth_norm": [
+      852.0,
+      719.0,
+      980.0,
+      1000.0
+    ],
+    "ground_truth_xyxy": [
+      545,
+      345,
+      627,
+      480
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 603 621 717 938</box>",
+    "box_norm": [
+      603.0,
+      621.0,
+      717.0,
+      938.0
+    ],
+    "box_xyxy": [
+      385,
+      298,
+      458,
+      450
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000014",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_093600_img_000014.jpg",
+    "ground_truth_norm": [
+      598.0,
+      608.0,
+      717.0,
+      933.0
+    ],
+    "ground_truth_xyxy": [
+      382,
+      291,
+      458,
+      447
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 617 565 745 873</box>",
+    "box_norm": [
+      617.0,
+      565.0,
+      745.0,
+      873.0
+    ],
+    "box_xyxy": [
+      394,
+      271,
+      476,
+      419
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000046",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_093600_img_000046.jpg",
+    "ground_truth_norm": [
+      620.0,
+      556.0,
+      736.0,
+      888.0
+    ],
+    "ground_truth_xyxy": [
+      396,
+      266,
+      471,
+      426
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 620 475 759 773</box>",
+    "box_norm": [
+      620.0,
+      475.0,
+      759.0,
+      773.0
+    ],
+    "box_xyxy": [
+      396,
+      228,
+      485,
+      371
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000005",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_094239_img_000005.jpg",
+    "ground_truth_norm": [
+      617.0,
+      485.0,
+      766.0,
+      802.0
+    ],
+    "ground_truth_xyxy": [
+      394,
+      232,
+      490,
+      384
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 609 565 727 873</box>",
+    "box_norm": [
+      609.0,
+      565.0,
+      727.0,
+      873.0
+    ],
+    "box_xyxy": [
+      389,
+      271,
+      465,
+      419
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000020",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_094239_img_000020.jpg",
+    "ground_truth_norm": [
+      612.0,
+      563.0,
+      719.0,
+      858.0
+    ],
+    "ground_truth_xyxy": [
+      391,
+      270,
+      460,
+      411
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 680 829 786 1000</box>",
+    "box_norm": [
+      680.0,
+      829.0,
+      786.0,
+      1000.0
+    ],
+    "box_xyxy": [
+      435,
+      397,
+      503,
+      480
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000021",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_094239_img_000021.jpg",
+    "ground_truth_norm": [
+      691.0,
+      840.0,
+      808.0,
+      1000.0
+    ],
+    "ground_truth_xyxy": [
+      442,
+      403,
+      517,
+      480
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 491 312 648 610</box>",
+    "box_norm": [
+      491.0,
+      312.0,
+      648.0,
+      610.0
+    ],
+    "box_xyxy": [
+      314,
+      149,
+      414,
+      292
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000033",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_094239_img_000033.jpg",
+    "ground_truth_norm": [
+      497.0,
+      321.0,
+      639.0,
+      623.0
+    ],
+    "ground_truth_xyxy": [
+      318,
+      154,
+      408,
+      299
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 697 731 845 1000</box>",
+    "box_norm": [
+      697.0,
+      731.0,
+      845.0,
+      1000.0
+    ],
+    "box_xyxy": [
+      446,
+      350,
+      540,
+      480
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000034",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_094239_img_000034.jpg",
+    "ground_truth_norm": [
+      705.0,
+      746.0,
+      841.0,
+      1000.0
+    ],
+    "ground_truth_xyxy": [
+      451,
+      358,
+      538,
+      480
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 611 744 737 1000</box>",
+    "box_norm": [
+      611.0,
+      744.0,
+      737.0,
+      1000.0
+    ],
+    "box_xyxy": [
+      391,
+      357,
+      471,
+      480
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000037",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_094239_img_000037.jpg",
+    "ground_truth_norm": [
+      608.0,
+      758.0,
+      744.0,
+      1000.0
+    ],
+    "ground_truth_xyxy": [
+      389,
+      363,
+      476,
+      480
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 620 613 767 896</box>",
+    "box_norm": [
+      620.0,
+      613.0,
+      767.0,
+      896.0
+    ],
+    "box_xyxy": [
+      396,
+      294,
+      490,
+      430
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000040",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_094239_img_000040.jpg",
+    "ground_truth_norm": [
+      620.0,
+      615.0,
+      761.0,
+      875.0
+    ],
+    "ground_truth_xyxy": [
+      396,
+      295,
+      487,
+      420
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 503 469 637 752</box>",
+    "box_norm": [
+      503.0,
+      469.0,
+      637.0,
+      752.0
+    ],
+    "box_xyxy": [
+      321,
+      225,
+      407,
+      360
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000042",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_094239_img_000042.jpg",
+    "ground_truth_norm": [
+      506.0,
+      471.0,
+      642.0,
+      767.0
+    ],
+    "ground_truth_xyxy": [
+      323,
+      226,
+      410,
+      368
+    ]
+  },
+  {
+    "ok": true,
+    "query": "请框出图中的烟雾弹。只输出一个 <box>。",
+    "answer": "烟雾弹位于 <box> 548 200 675 504</box>",
+    "box_norm": [
+      548.0,
+      200.0,
+      675.0,
+      504.0
+    ],
+    "box_xyxy": [
+      350,
+      96,
+      432,
+      241
+    ],
+    "image_size": [
+      640,
+      480
+    ],
+    "error": null,
+    "id": "real_test_000048",
+    "object": "烟雾弹",
+    "image": "real_dataset/images/session_20261207_094239_img_000048.jpg",
+    "ground_truth_norm": [
+      555.0,
+      221.0,
+      680.0,
+      485.0
+    ],
+    "ground_truth_xyxy": [
+      355,
+      106,
+      435,
+      232
+    ]
+  }
+]

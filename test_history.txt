@@ -17,9 +17,18 @@ ros2 run go2_arm commissioning_check.py --test-gripper
 
 4. 相机测试，保存点云
 ros2 launch realsense2_camera rs_launch.py align_depth.enable:=true
+source ~/jezetek/env.sh
 ros2 run go2_arm save_pointcloud.py
 
 5. 拖动模式测试
 ros2 run go2_arm commissioning_check.py --mode 3
 ros2 run go2_arm commissioning_check.py --mode 5
+ros2 run go2_arm commissioning_check.py --home
 ros2 run go2_arm commissioning_check.py --gripper-cmd 0
+
+6. 抓取模块测试
+ 6.1 vllm训练（已完成）
+ 6.2 点云模板建立（todo）
+ 6.3 手眼标定（）
+ 6.4 teach
+ 6.5 test

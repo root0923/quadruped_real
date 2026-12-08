@@ -56,7 +56,8 @@ source ~/jezetek/env.sh
 ```bash
 bash build.sh            # 编译官方机械臂工作区 X5_ws + go2_arm、go2_brain
 bash build.sh --all      # 连 Go2 官方包一起编（底盘/雷达/导航，跑导航前需要）
-bash build.sh --deps     # 装依赖到 .pydeps：优先用 wheels/ 里的本地轮子离线装（机器人联网极慢，~35KB/s）
+bash build.sh --deps
+     # 装依赖到 .pydeps：优先用 wheels/ 里的本地轮子离线装（机器人联网极慢，~35KB/s）
 ```
 
 依赖清单：numpy 1.24.4 + scipy 1.10.1 + open3d 0.16.0（NX 上 PyPI 最高只有 0.16.0 的 cp38 aarch64）+ plotly + dash（open3d 顶层 import 需要）。**离线安装流程：本机 `pip download --platform manylinux2014_aarch64 --python-version 38 --only-binary=:all: -d /tmp/wheels <包名>` → U 盘拷到 `~/jezetek/wheels/` → `bash build.sh --deps`。**
@@ -111,7 +112,7 @@ ros2 run go_arm commissioning_check.py --step-z 0.03    # 小步验证 z 轴方�
 ros2 run go_arm commissioning_check.py --test-gripper   # 夹爪张开→闭合→张开（直连）
 
 ros2 run go_arm drag_teach_node.py --object 手电筒      # 拖动示教（直连模式：只需 X5Controller + RealSense + /fm9g_bbox_detect）
-ros2 run go_arm grasp_debug_node.py --object 手电筒     # 抓取调试（走官方链路：不闭爪，回车即回 Home）
+ros2 run go_arm grasp_debug_node.py --object 烟雾弹     # 抓取调试（走官方链路：不闭爪，回车即回 Home）
 ros2 run go_arm gripper_control.py                      # 交互控制夹爪（需要 go2_grasp 在跑，发 /gripper/target）
 ros2 run go_arm save_pointcloud.py                      # 采集真实物体点云模板
 ```
@@ -174,7 +175,7 @@ python3 tests/ros2_dryrun_brain.py     # 6 步：HTTP 解析/BBOX 服务/导航/
 
 ---
 
-## 五、大模型服务（DGX Spark，已实现）
+## 五、大模型服务（DGX Spark，自行实现）
 
 go2_brain 调的九格模型服务跑在 DGX Spark 服务器（192.168.1.126）上，实现在 `tools/vlm_server.py`（`tools/mock_vlm_server.py` 是它的接口行为规范，纯 stdlib 可独立联调）。
 

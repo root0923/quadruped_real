@@ -12,6 +12,10 @@
   4. --mode 3 / --mode 5：切重力补偿（可手拖）/ 关节位置保持，不拍照不估计，
      纯测拖动示教的模式部分。切 3 前请先扶住臂！
   5. --gripper-cmd 0~5：直接下发夹爪刻度（全闭=0，抓握闭合=1.4，张开=5.0），保持当前位姿不动。
+  6. --home：回 config/go_arm.yaml 的 pick_and_place_node.home_pose（mode=4 流式下发）。
+     速度用 --home-duration 控制：从当前位姿线性插值出路标（0.2s 一个）流式下发，
+     X5Controller 单发一条大步长目标不执行，官方 visual_grasp 也是定时重发的路子。
+     不是官方 mode=1 的 go_home_position。
 """
 import argparse
 import sys
@@ -50,6 +54,10 @@ def main(args=None):
                         help="直接下发机械臂状态模式（3=重力补偿可拖动，5=位置保持；先扶住臂再切 3）")
     parser.add_argument("--gripper-cmd", type=float, default=None, metavar="0~5",
                         help="直接下发方舟夹爪刻度（全闭=0，张开=5.0），保持当前位姿不动")
+    parser.add_argument("--home", action="store_true",
+                        help="回 config/go_arm.yaml 的 home_pose（mode=4），不是官方 mode=1 回零")
+    parser.add_argument("--home-duration", type=float, default=6.0,
+                        help="--home 的运动时长（秒），线性插值路标流式下发，越大越慢")
     parsed, ros_args = parser.parse_known_args(args)
 
     data = cfg_mod.load()
@@ -92,6 +100,26 @@ def main(args=None):
             print(f"5s 后 end_pos: {[round(v, 5) for v in end_after]}")
             print(f"各关节峰值速度 |joint_vel| (rad/s): {[round(float(v), 3) for v in peak_vel]}")
 
+        if parsed.home:
+            target = cfg_mod.home_pose(data)
+            T_target = poses.xyzrpy_to_matrix(target)
+            start = [float(v) for v in link.status().end_pos]
+            period = 0.2
+            steps = max(1, int(round(parsed.home_duration / period)))
+            input(f"即将用 {parsed.home_duration:.1f}s 匀速回 home_pose {target}"
+                  f"（mode=4，{steps} 个路标流式下发）。确认周边无障碍后回车: ")
+            for i in range(1, steps + 1):
+                a = i / steps
+                waypoint = [s + (t - s) * a for s, t in zip(start, target)]
+                link.send(4, poses.xyzrpy_to_matrix(waypoint))
+                time.sleep(period)
+            ok = link.wait_until(T_target, tol=0.02, timeout=30.0, resend_period=0.5, resend=True)
+            end_after = [float(v) for v in link.status().end_pos]
+            if ok:
+                print(f"已到 home_pose。当前 end_pos: {[round(v, 5) for v in end_after]}")
+            else:
+                print(f"30s 内未进入 2cm 容差。当前 end_pos: {[round(v, 5) for v in end_after]}")
+
         if parsed.mode is not None:
             # 方舟协议：每条 arm_cmd 必须携带夹爪值（控制器每次都 setCatch），本工具默认携带张开 5.0；
             # X5Controller 上电时夹爪会被库收到最紧，所以切模式指令下发后夹爪会自动张开
@@ -122,7 +150,8 @@ def main(args=None):
                 link.hold()
                 time.sleep(1.5)
 
-        if parsed.step_z == 0.0 and not parsed.test_gripper and parsed.mode is None and parsed.gripper_cmd is None:
+        if (parsed.step_z == 0.0 and not parsed.test_gripper and parsed.mode is None
+                and parsed.gripper_cmd is None and not parsed.home):
             peak_vel = np.zeros(6)
             t0 = time.monotonic()
             while time.monotonic() - t0 < parsed.duration:

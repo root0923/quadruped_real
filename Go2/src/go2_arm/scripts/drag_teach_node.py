@@ -9,7 +9,7 @@
   5. 切回位置保持（mode=5）
 
 用法：
-    ros2 run go2_arm drag_teach_node.py --object 手电筒 --method geometric
+    ros2 run go2_arm drag_teach_node.py --object 烟雾弹 --method geometric
 
 前提：只开官方 X5Controller（本节点直接发 /arm_cmd 切模式，不能同时开官方 visual_grasp 和插值节点，
 它们会不停地发 mode=4）、腕部相机、/fm9g_bbox_detect 服务（go2_brain）。第一次切重力补偿时用手托着臂。
@@ -24,6 +24,7 @@ GO_ARM_DIR = Path(__file__).resolve().parent.parent
 if str(GO_ARM_DIR) not in sys.path:
     sys.path.insert(0, str(GO_ARM_DIR))
 
+import cv2
 import numpy as np
 import rclpy
 from modules.ros2.cvbridge import CvBridge
@@ -47,9 +48,11 @@ from modules.pose_estimate import (
 from modules.ros2 import poses
 from modules.ros2.arx_link import ArxLink, BACKEND_DIRECT
 from modules.ros2.camera import (
-    DEFAULT_DEPTH_TOPIC,
     DEFAULT_INFO_TOPIC,
+    DEFAULT_RAW_DEPTH_TOPIC,
+    DEFAULT_RAW_INFO_TOPIC,
     DEFAULT_RGB_TOPIC,
+    DepthSelfAligner,
     depth_to_meters,
     sensor_qos,
 )
@@ -97,15 +100,21 @@ class DragTeachNode(Node):
             raise ValueError(f"{object_name} 不在 ICP 物体列表里")
 
         rgb_topic = self.declare_parameter("rgb_topic", DEFAULT_RGB_TOPIC).value
-        depth_topic = self.declare_parameter("depth_topic", DEFAULT_DEPTH_TOPIC).value
+        depth_topic = self.declare_parameter("depth_topic", DEFAULT_RAW_DEPTH_TOPIC).value
         info_topic = self.declare_parameter("camera_info_topic", DEFAULT_INFO_TOPIC).value
+        depth_info_topic = self.declare_parameter("depth_camera_info_topic", DEFAULT_RAW_INFO_TOPIC).value
 
         self.rgb_image = None
         self.depth_image = None
         self.intrinsics = None
+        self._raw_depth_m = None   # 原始深度（depth 光学几何），不做假对齐订阅
+        self._depth_k = None       # (fx,fy,cx,cy) 深度内参
+        self._color_hw = None      # 彩色图 (H,W)，aligned 深度输出成这个分辨率
+        self._aligner = DepthSelfAligner(self, log=log)
         self.create_subscription(Image, rgb_topic, self._on_rgb, sensor_qos())
         self.create_subscription(Image, depth_topic, self._on_depth, sensor_qos())
         self.create_subscription(CameraInfo, info_topic, self._on_info, 10)
+        self.create_subscription(CameraInfo, depth_info_topic, self._on_depth_info, 10)
 
         self.arm = ArxLink(
             self,
@@ -131,12 +140,30 @@ class DragTeachNode(Node):
         self.rgb_image = self.bridge.imgmsg_to_cv2(msg, "bgr8")
 
     def _on_depth(self, msg):
-        self.depth_image = depth_to_meters(self.bridge, msg)
+        self._raw_depth_m = depth_to_meters(self.bridge, msg)
+        self._maybe_align()
 
     def _on_info(self, msg):
         if self.intrinsics is None:
             self.intrinsics = CameraIntrinsics.from_camera_info(msg)
-            log(f"相机内参 fx={self.intrinsics.fx:.1f}")
+            self._color_hw = (msg.height, msg.width)
+            log(f"彩色内参 fx={self.intrinsics.fx:.1f}")
+            self._maybe_align()
+
+    def _on_depth_info(self, msg):
+        if self._depth_k is None:
+            k = msg.k
+            self._depth_k = (k[0], k[4], k[2], k[5])
+            self._maybe_align()
+
+    def _maybe_align(self):
+        """原始深度 + 两套内参齐了就重投影成真 aligned 深度（彩色几何）。"""
+        if self._raw_depth_m is None or self._depth_k is None or self.intrinsics is None:
+            return
+        k = self.intrinsics
+        self.depth_image = self._aligner.align(
+            self._raw_depth_m, self._depth_k, (k.fx, k.fy, k.cx, k.cy), self._color_hw
+        )
 
     def _wait(self, predicate, what, timeout=30.0):
         deadline = time.monotonic() + timeout
@@ -162,8 +189,8 @@ class DragTeachNode(Node):
         log("已发 Home 目标，等待到位...")
         if not self.arm.wait_until(T_home, tol=0.03, timeout=30.0, resend=True):
             raise RuntimeError("30 秒内未到 Home（检查 X5Controller 是否在运行）")
-        log("已到 Home，等待稳定 1s")
-        time.sleep(1.0)
+        log("已到 Home，等待稳定 2s")
+        time.sleep(2.0)
 
     def call_bbox(self, query):
         if not self.bbox_client.wait_for_service(timeout_sec=10.0):
@@ -188,6 +215,11 @@ class DragTeachNode(Node):
         T_base_flange = self.arm.pose(timeout=2.0)
 
         bbox = self.call_bbox(query)
+        cfg_mod.DEBUG_DIR.mkdir(parents=True, exist_ok=True)
+        vis = rgb.copy()
+        cv2.rectangle(vis, (bbox[0], bbox[1]), (bbox[2], bbox[3]), (0, 255, 0), 2)
+        cv2.imwrite(str(cfg_mod.DEBUG_DIR / "00_rgb.png"), rgb)
+        cv2.imwrite(str(cfg_mod.DEBUG_DIR / "00_rgb_bbox.png"), vis)
         mask = create_mask_from_bbox(bbox, rgb.shape[:2])
         template_path = self._grasp["templates"][self.object_name]
 
@@ -204,7 +236,8 @@ class DragTeachNode(Node):
             template_aligned = template_cloud @ T_icp[:3, :3].T + T_icp[:3, 3]
             T_base_cam = T_base_flange @ self._t_flange_cam
             result = estimate_flashlight_grasp_pose(
-                cloud_cam=cloud_cam, template_aligned_cam=template_aligned, T_base_cam=T_base_cam
+                cloud_cam=cloud_cam, template_aligned_cam=template_aligned, T_base_cam=T_base_cam,
+                save_dir=cfg_mod.DEBUG_DIR,
             )
             return result["T_base_tcp"], "几何法"
 
@@ -225,6 +258,10 @@ class DragTeachNode(Node):
 
     def run(self):
         self.wait_ready()
+        # 动臂之前先把相机快照落盘（注意：检测用的是 Home 到位后的最新帧，不是这张）
+        cfg_mod.DEBUG_DIR.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str(cfg_mod.DEBUG_DIR / "00_rgb_before_home.png"), self.rgb_image)
+        np.save(str(cfg_mod.DEBUG_DIR / "00_depth_before_home.npy"), self.depth_image)
         self.move_to_home()
         T_predict, source = self.estimate_predict_pose()
         log(f"预测位姿（{source}）:\n{T_predict}")

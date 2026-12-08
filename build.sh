@@ -8,7 +8,8 @@
 #
 # 先编官方机械臂工作区：我们的 go2_arm 依赖它的消息包 arx5_arm_msg。
 # 一律 --symlink-install：Python 节点按源码路径找 modules/，改脚本不用重新编译。
-set -uo pipefail
+# 不用 -u：ROS/colcon 的 setup 脚本内部有未预定义变量，set -u 会让 source 直接失败。
+set -o pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ARX_WS="$ROOT/ARX_X5/ROS2/X5_ws"

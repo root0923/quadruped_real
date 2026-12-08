@@ -47,9 +47,11 @@ from modules.pose_estimate import (
 from modules.ros2 import poses
 from modules.ros2.arx_link import ArxLink
 from modules.ros2.camera import (
-    DEFAULT_DEPTH_TOPIC,
     DEFAULT_INFO_TOPIC,
+    DEFAULT_RAW_DEPTH_TOPIC,
+    DEFAULT_RAW_INFO_TOPIC,
     DEFAULT_RGB_TOPIC,
+    DepthSelfAligner,
     depth_to_meters,
     sensor_qos,
 )
@@ -60,7 +62,7 @@ from modules.pose_estimate.teach import apply_correction
 
 HOME_SERVICE = "/go2_arm/go_home"
 HOME_TIMEOUT_SEC = 45.0     # 回 Home 服务的最长等待（含从回位姿态折返）
-HOME_SETTLE_SEC = 0.6       # 到 Home 后等相机吐出 Home 位的新帧
+HOME_SETTLE_SEC = 2.0       # 到 Home 后等臂稳定、深度/曝光收敛，再取检测帧
 
 
 class Go2GraspNode(Node):
@@ -92,8 +94,15 @@ class Go2GraspNode(Node):
         self.run_start_time = None
 
         rgb_topic = self.declare_parameter("rgb_topic", DEFAULT_RGB_TOPIC).value
-        depth_topic = self.declare_parameter("depth_topic", DEFAULT_DEPTH_TOPIC).value
+        depth_topic = self.declare_parameter("depth_topic", DEFAULT_RAW_DEPTH_TOPIC).value
         info_topic = self.declare_parameter("camera_info_topic", DEFAULT_INFO_TOPIC).value
+        depth_info_topic = self.declare_parameter("depth_camera_info_topic", DEFAULT_RAW_INFO_TOPIC).value
+
+        # 原始深度 → 自对齐成彩色几何（驱动 aligned 话题是假对齐，配彩色内参有基线错位）
+        self._raw_depth_m = None
+        self._depth_k = None
+        self._color_hw = None
+        self._aligner = DepthSelfAligner(self, log=lambda m: self.get_logger().info(m))
 
         # 读当前法兰位姿用（方舟坐标系）；这里只订阅反馈，不发指令
         self.arm = ArxLink(
@@ -113,6 +122,9 @@ class Go2GraspNode(Node):
 
         self.camera_info_sub = self.create_subscription(
             CameraInfo, info_topic, self.camera_info_callback, 10, callback_group=cb_group
+        )
+        self.depth_info_sub = self.create_subscription(
+            CameraInfo, depth_info_topic, self.depth_info_callback, 10, callback_group=cb_group
         )
         self.rgb_sub = self.create_subscription(
             Image, rgb_topic, self.rgb_callback, sensor_qos(), callback_group=cb_group
@@ -140,12 +152,29 @@ class Go2GraspNode(Node):
     def camera_info_callback(self, msg: CameraInfo):
         if self.camera_intrinsics is None:
             self.camera_intrinsics = CameraIntrinsics.from_camera_info(msg)
+            self._color_hw = (msg.height, msg.width)
             self.get_logger().info(
-                f"相机内参: fx={self.camera_intrinsics.fx:.2f}, fy={self.camera_intrinsics.fy:.2f}, "
+                f"彩色内参: fx={self.camera_intrinsics.fx:.2f}, fy={self.camera_intrinsics.fy:.2f}, "
                 f"cx={self.camera_intrinsics.cx:.2f}, cy={self.camera_intrinsics.cy:.2f}"
             )
             self.destroy_subscription(self.camera_info_sub)
             self.camera_info_sub = None
+            self._maybe_align()
+
+    def depth_info_callback(self, msg: CameraInfo):
+        if self._depth_k is None:
+            k = msg.k
+            self._depth_k = (k[0], k[4], k[2], k[5])
+            self._maybe_align()
+
+    def _maybe_align(self):
+        """原始深度 + 两套内参齐了就重投影成真 aligned 深度（彩色几何）。"""
+        if self._raw_depth_m is None or self._depth_k is None or self._color_hw is None:
+            return
+        k = self.camera_intrinsics
+        self.depth_image = self._aligner.align(
+            self._raw_depth_m, self._depth_k, (k.fx, k.fy, k.cx, k.cy), self._color_hw
+        )
 
     def rgb_callback(self, msg: Image):
         try:
@@ -155,7 +184,8 @@ class Go2GraspNode(Node):
 
     def depth_callback(self, msg: Image):
         try:
-            self.depth_image = depth_to_meters(self.bridge, msg)
+            self._raw_depth_m = depth_to_meters(self.bridge, msg)
+            self._maybe_align()
         except CvBridgeError as e:
             self.get_logger().error(f"Depth 转换失败: {e}")
 

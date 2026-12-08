@@ -101,7 +101,9 @@ def generate_launch_description():
                   [pkg_exe("go2_arm", "go2_grasp")] + executor_params(cfg),
                   "go2_grasp", condition=start_arm),
 
-        # ---- 相机：深度必须对齐到彩色图，掩膜取点云才对得上位置；驱动默认不对齐，这里显式打开 ----
+        # ---- 相机：驱动 4.51.1 的 aligned/pointcloud 输出在本机不可靠（aligned 图 848x480 但
+        # camera_info 声称 1280x720；点云管线静默不出数据），点云由节点自对齐：
+        # 原始深度+深度内参+TF 外参(depth→color)，见 save_pointcloud.py / go2_grasp_node ----
         ExecuteProcess(
             name="realsense",
             cmd=["ros2", "launch", "realsense2_camera", "rs_launch.py", "align_depth.enable:=true"],

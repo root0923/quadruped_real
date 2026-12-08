@@ -2,11 +2,11 @@
 """抓取调试节点（ROS2）：估计位姿 → 移动到目标上方和目标点（不闭合夹爪）→ 回车返回 Home。
 
 用于验证标定、示教修正和到位精度，不经过 go2_grasp，自己向机械臂发指令。
-指令默认走官方链路（/arm/target_pose，经 visual_grasp 和限速插值节点），
-所以要先起官方插值节点和 visual_grasp，并且不要同时运行 go2_grasp（两边都会发目标）。
+指令走 direct 链路（arm_cmd 直发 X5Controller），只起 open_single_arm.launch.py 就能跑，
+不要和官方 visual_grasp / go2_grasp 同时运行（两边都会发指令）。
 
 用法：
-    ros2 run go2_arm grasp_debug_node.py --object 手电筒
+    ros2 run go2_arm grasp_debug_node.py --object 烟雾弹
     ros2 run go2_arm grasp_debug_node.py --object 手电筒 --no-correction
 """
 import argparse
@@ -14,6 +14,8 @@ import sys
 import threading
 import time
 from pathlib import Path
+
+import cv2
 
 GO_ARM_DIR = Path(__file__).resolve().parent.parent
 if str(GO_ARM_DIR) not in sys.path:
@@ -41,11 +43,13 @@ from modules.pose_estimate import (
 )
 from modules.pose_estimate.symmetry import disambiguate_symmetric_grasp
 from modules.ros2 import poses
-from modules.ros2.arx_link import ArxLink
+from modules.ros2.arx_link import ArxLink, BACKEND_DIRECT
 from modules.ros2.camera import (
-    DEFAULT_DEPTH_TOPIC,
     DEFAULT_INFO_TOPIC,
+    DEFAULT_RAW_DEPTH_TOPIC,
+    DEFAULT_RAW_INFO_TOPIC,
     DEFAULT_RGB_TOPIC,
+    DepthSelfAligner,
     depth_to_meters,
     sensor_qos,
 )
@@ -82,21 +86,28 @@ class GraspDebugNode(Node):
             self.method = method
 
         rgb_topic = self.declare_parameter("rgb_topic", DEFAULT_RGB_TOPIC).value
-        depth_topic = self.declare_parameter("depth_topic", DEFAULT_DEPTH_TOPIC).value
+        depth_topic = self.declare_parameter("depth_topic", DEFAULT_RAW_DEPTH_TOPIC).value
         info_topic = self.declare_parameter("camera_info_topic", DEFAULT_INFO_TOPIC).value
+        depth_info_topic = self.declare_parameter("depth_camera_info_topic", DEFAULT_RAW_INFO_TOPIC).value
 
         self.rgb_image = None
         self.depth_image = None
         self.intrinsics = None
+        self._raw_depth_m = None   # 原始深度（depth 光学几何），不做假对齐订阅
+        self._depth_k = None       # (fx,fy,cx,cy) 深度内参
+        self._color_hw = None
+        self._aligner = DepthSelfAligner(self)
         self.create_subscription(Image, rgb_topic, self._on_rgb, sensor_qos())
         self.create_subscription(Image, depth_topic, self._on_depth, sensor_qos())
         self.create_subscription(CameraInfo, info_topic, self._on_info, 10)
+        self.create_subscription(CameraInfo, depth_info_topic, self._on_depth_info, 10)
 
         self.arm = ArxLink(
             self,
             gripper_max_width=self._arm_cfg["gripper_max_width"],
             gripper_open_cmd=self._arm_cfg["gripper_open_cmd"],
             gripper_close_cmd=self._arm_cfg["gripper_close_cmd"],
+            backend=BACKEND_DIRECT,
         )
         self.visualizer = GraspVisualizer(self)
         self.bbox_client = self.create_client(BBoxDetect, "/fm9g_bbox_detect")
@@ -105,11 +116,28 @@ class GraspDebugNode(Node):
         self.rgb_image = self.bridge.imgmsg_to_cv2(msg, "bgr8")
 
     def _on_depth(self, msg):
-        self.depth_image = depth_to_meters(self.bridge, msg)
+        self._raw_depth_m = depth_to_meters(self.bridge, msg)
+        self._maybe_align()
+
+    def _on_depth_info(self, msg):
+        if self._depth_k is None:
+            k = msg.k
+            self._depth_k = (k[0], k[4], k[2], k[5])
+            self._maybe_align()
+
+    def _maybe_align(self):
+        """原始深度 + 两套内参齐了就重投影成真 aligned 深度（彩色几何）。"""
+        if self._raw_depth_m is None or self._depth_k is None or self.intrinsics is None:
+            return
+        k = self.intrinsics
+        self.depth_image = self._aligner.align(
+            self._raw_depth_m, self._depth_k, (k.fx, k.fy, k.cx, k.cy), self._color_hw
+        )
 
     def _on_info(self, msg):
         if self.intrinsics is None:
             self.intrinsics = CameraIntrinsics.from_camera_info(msg)
+            self._color_hw = (msg.height, msg.width)
 
     def _wait(self, predicate, what, timeout=30.0):
         deadline = time.monotonic() + timeout
@@ -146,6 +174,10 @@ class GraspDebugNode(Node):
         T_base_flange = self.arm.pose(timeout=2.0)
 
         bbox = self._detect_bbox(rgb, query)
+        vis = rgb.copy()
+        cv2.rectangle(vis, (bbox[0], bbox[1]), (bbox[2], bbox[3]), (0, 255, 0), 2)
+        cfg_mod.DEBUG_DIR.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str(cfg_mod.DEBUG_DIR / "00_rgb_bbox.png"), vis)
         h, w = rgb.shape[:2]
         bbox = [
             max(int(bbox[0]) - 2, 0),
@@ -169,7 +201,8 @@ class GraspDebugNode(Node):
             template_aligned = template_cloud @ T_icp[:3, :3].T + T_icp[:3, 3]
             T_base_cam = T_base_flange @ self._t_flange_cam
             T_pred = estimate_flashlight_grasp_pose(
-                cloud_cam=cloud_cam, template_aligned_cam=template_aligned, T_base_cam=T_base_cam
+                cloud_cam=cloud_cam, template_aligned_cam=template_aligned, T_base_cam=T_base_cam,
+                save_dir=cfg_mod.DEBUG_DIR,
             )["T_base_tcp"]
             correction_path = self._grasp["geometric_corrections"].get(self.object_name)
         else:
@@ -182,6 +215,7 @@ class GraspDebugNode(Node):
                 template_path=template_path,
                 icp_voxel_size=self._grasp["icp_voxel_size"],
                 voxel_leaf_size=self._grasp["voxel_leaf_size"],
+                save_dir=cfg_mod.DEBUG_DIR,
                 enable_cluster=True,
             )
             correction_path = self._grasp["icp_corrections"].get(self.object_name)
@@ -215,11 +249,20 @@ class GraspDebugNode(Node):
         )
         self.arm.status(timeout=10.0)
 
+        # 动臂之前先把相机快照落盘（注意：检测用的是 Home 到位后的最新帧，不是这张）
+        cfg_mod.DEBUG_DIR.mkdir(parents=True, exist_ok=True)
+        cv2.imwrite(str(cfg_mod.DEBUG_DIR / "00_rgb_before_home.png"), self.rgb_image)
+        cv2.imwrite(str(cfg_mod.DEBUG_DIR / "00_depth_before_home.png"),
+                    np.clip(self.depth_image / 2.0 * 255, 0, 255).astype(np.uint8))
+        np.save(str(cfg_mod.DEBUG_DIR / "00_depth_before_home.npy"), self.depth_image)
+
         T_home = poses.xyzrpy_to_matrix(self._home_pose)
         # 全程张开夹爪，不闭合
         self.arm.set_gripper_width(self._grasp["gripper_open_width"])
-        self._move_and_wait(T_home, "回 Home", tol=0.03)
-        time.sleep(0.5)
+        # 示教后臂停在手拖位姿，回 Home 是大跨度跳变，15s 不够
+        self._move_and_wait(T_home, "回 Home", tol=0.03, timeout=30.0)
+        # 等臂彻底稳定、深度/曝光收敛后再取检测帧
+        time.sleep(2.0)
 
         T_pred, T_target = self.estimate_target()
         T_approach = T_target.copy()
@@ -235,7 +278,7 @@ class GraspDebugNode(Node):
         self._input("已到目标位姿（夹爪保持张开）。检查完毕后按回车返回 Home: ")
 
         self._move_and_wait(T_approach, "抬升回 Approach", tol=0.03)
-        self._move_and_wait(T_home, "返回 Home", tol=0.03)
+        self._move_and_wait(T_home, "返回 Home", tol=0.03, timeout=30.0)
         log("调试流程完成，已返回 Home。")
 
 

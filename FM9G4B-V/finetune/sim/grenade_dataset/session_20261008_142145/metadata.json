@@ -1,0 +1,591 @@
+{
+  "dataset_name": "grenade_bbox_detection_random_pose",
+  "target_object": "grenade",
+  "camera": "/camera/wrist/rgb",
+  "collection_date": "20261008_142145",
+  "collection_mode": "auto_random_pose_about_cabinet",
+  "random_seed": 42,
+  "total_planned_images": 200,
+  "jitter_xyz_m": 0.04,
+  "jitter_rot_rad": 0.04,
+  "home_pose": {
+    "x": -0.0698,
+    "y": 0.2431,
+    "z": 0.2295,
+    "roll": 0.0022,
+    "pitch": -0.4109,
+    "yaw": 1.5503
+  },
+  "images": [
+    {
+      "id": "1",
+      "filename": "grenade_0001.jpg",
+      "timestamp": "2026-10-08T14:21:57.497472",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0479,
+        "y": 0.2382,
+        "z": 0.2582,
+        "roll": 0.0012,
+        "pitch": -0.4432,
+        "yaw": 1.5923,
+        "description": "Random_001",
+        "offsets": {
+          "dx": 0.0219,
+          "dy": -0.0049,
+          "dz": 0.0287,
+          "droll": 0.0158,
+          "dpitch": -0.0325,
+          "dyaw": 0.038
+        }
+      },
+      "tilt_deg": 97.7,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "2",
+      "filename": "grenade_0002.jpg",
+      "timestamp": "2026-10-08T14:22:00.908157",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0489,
+        "y": 0.266,
+        "z": 0.1998,
+        "roll": -0.0167,
+        "pitch": -0.4211,
+        "yaw": 1.5876,
+        "description": "Random_002",
+        "offsets": {
+          "dx": 0.0209,
+          "dy": 0.0229,
+          "dz": -0.0298,
+          "droll": -0.004,
+          "dpitch": -0.0103,
+          "dyaw": 0.0341
+        }
+      },
+      "tilt_deg": 96.9,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "3",
+      "filename": "grenade_0003.jpg",
+      "timestamp": "2026-10-08T14:22:04.322213",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0583,
+        "y": 0.2689,
+        "z": 0.225,
+        "roll": -0.0045,
+        "pitch": -0.4062,
+        "yaw": 1.5123,
+        "description": "Random_003",
+        "offsets": {
+          "dx": 0.0115,
+          "dy": 0.0258,
+          "dz": -0.0045,
+          "droll": -0.0218,
+          "dpitch": 0.0044,
+          "dyaw": -0.0349
+        }
+      },
+      "tilt_deg": 96.2,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "4",
+      "filename": "grenade_0004.jpg",
+      "timestamp": "2026-10-08T14:22:07.732774",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0436,
+        "y": 0.2537,
+        "z": 0.2502,
+        "roll": -0.023,
+        "pitch": -0.3731,
+        "yaw": 1.5841,
+        "description": "Random_004",
+        "offsets": {
+          "dx": 0.0262,
+          "dy": 0.0105,
+          "dz": 0.0206,
+          "droll": -0.0116,
+          "dpitch": 0.0377,
+          "dyaw": 0.0314
+        }
+      },
+      "tilt_deg": 95.5,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "5",
+      "filename": "grenade_0005.jpg",
+      "timestamp": "2026-10-08T14:22:11.143756",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0475,
+        "y": 0.2187,
+        "z": 0.2269,
+        "roll": -0.0407,
+        "pitch": -0.4386,
+        "yaw": 1.5664,
+        "description": "Random_005",
+        "offsets": {
+          "dx": 0.0223,
+          "dy": -0.0244,
+          "dz": -0.0027,
+          "droll": -0.0365,
+          "dpitch": -0.0277,
+          "dyaw": 0.0146
+        }
+      },
+      "tilt_deg": 94.9,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "6",
+      "filename": "grenade_0006.jpg",
+      "timestamp": "2026-10-08T14:22:14.554078",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0502,
+        "y": 0.2805,
+        "z": 0.2156,
+        "roll": 0.0027,
+        "pitch": -0.4132,
+        "yaw": 1.5231,
+        "description": "Random_006",
+        "offsets": {
+          "dx": 0.0196,
+          "dy": 0.0374,
+          "dz": -0.0139,
+          "droll": -0.0104,
+          "dpitch": -0.0024,
+          "dyaw": -0.0248
+        }
+      },
+      "tilt_deg": 95.2,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "7",
+      "filename": "grenade_0007.jpg",
+      "timestamp": "2026-10-08T14:22:26.675608",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0994,
+        "y": 0.2412,
+        "z": 0.2077,
+        "roll": 0.0042,
+        "pitch": -0.4159,
+        "yaw": 1.5793,
+        "description": "Random_007",
+        "offsets": {
+          "dx": -0.0296,
+          "dy": -0.0019,
+          "dz": -0.0218,
+          "droll": 0.0136,
+          "dpitch": -0.005,
+          "dyaw": 0.0266
+        }
+      },
+      "tilt_deg": 97.5,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "8",
+      "filename": "grenade_0008.jpg",
+      "timestamp": "2026-10-08T14:22:40.305454",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0563,
+        "y": 0.2408,
+        "z": 0.2347,
+        "roll": 0.0215,
+        "pitch": -0.4002,
+        "yaw": 1.5549,
+        "description": "Random_008",
+        "offsets": {
+          "dx": 0.0135,
+          "dy": -0.0023,
+          "dz": 0.0052,
+          "droll": 0.0212,
+          "dpitch": 0.0108,
+          "dyaw": 0.0043
+        }
+      },
+      "tilt_deg": 97.9,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "9",
+      "filename": "grenade_0009.jpg",
+      "timestamp": "2026-10-08T14:22:43.715955",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0651,
+        "y": 0.2274,
+        "z": 0.192,
+        "roll": 0.0004,
+        "pitch": -0.4337,
+        "yaw": 1.5421,
+        "description": "Random_009",
+        "offsets": {
+          "dx": 0.0047,
+          "dy": -0.0157,
+          "dz": -0.0375,
+          "droll": -0.0051,
+          "dpitch": -0.0228,
+          "dyaw": -0.0073
+        }
+      },
+      "tilt_deg": 97.7,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "10",
+      "filename": "grenade_0010.jpg",
+      "timestamp": "2026-10-08T14:22:47.427757",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0415,
+        "y": 0.2218,
+        "z": 0.1942,
+        "roll": -0.021,
+        "pitch": -0.4274,
+        "yaw": 1.5644,
+        "description": "Random_010",
+        "offsets": {
+          "dx": 0.0283,
+          "dy": -0.0213,
+          "dz": -0.0353,
+          "droll": -0.0175,
+          "dpitch": -0.0165,
+          "dyaw": 0.013
+        }
+      },
+      "tilt_deg": 97.5,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "11",
+      "filename": "grenade_0011.jpg",
+      "timestamp": "2026-10-08T14:22:50.839270",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0652,
+        "y": 0.2658,
+        "z": 0.2427,
+        "roll": 0.0062,
+        "pitch": -0.3856,
+        "yaw": 1.5216,
+        "description": "Random_011",
+        "offsets": {
+          "dx": 0.0046,
+          "dy": 0.0227,
+          "dz": 0.0131,
+          "droll": -0.0075,
+          "dpitch": 0.0251,
+          "dyaw": -0.0266
+        }
+      },
+      "tilt_deg": 97.4,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "12",
+      "filename": "grenade_0012.jpg",
+      "timestamp": "2026-10-08T14:23:01.065485",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0809,
+        "y": 0.2101,
+        "z": 0.199,
+        "roll": 0.0322,
+        "pitch": -0.3782,
+        "yaw": 1.5675,
+        "description": "Random_012",
+        "offsets": {
+          "dx": -0.0111,
+          "dy": -0.033,
+          "dz": -0.0306,
+          "droll": 0.037,
+          "dpitch": 0.0327,
+          "dyaw": 0.016
+        }
+      },
+      "tilt_deg": 97.7,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "13",
+      "filename": "grenade_0013.jpg",
+      "timestamp": "2026-10-08T14:23:13.186681",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0885,
+        "y": 0.2807,
+        "z": 0.2518,
+        "roll": 0.0275,
+        "pitch": -0.4149,
+        "yaw": 1.5303,
+        "description": "Random_013",
+        "offsets": {
+          "dx": -0.0187,
+          "dy": 0.0375,
+          "dz": 0.0223,
+          "droll": 0.0174,
+          "dpitch": -0.0041,
+          "dyaw": -0.0182
+        }
+      },
+      "tilt_deg": 99.0,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "14",
+      "filename": "grenade_0014.jpg",
+      "timestamp": "2026-10-08T14:23:16.597717",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.1021,
+        "y": 0.2753,
+        "z": 0.226,
+        "roll": -0.0244,
+        "pitch": -0.4265,
+        "yaw": 1.5572,
+        "description": "Random_014",
+        "offsets": {
+          "dx": -0.0323,
+          "dy": 0.0322,
+          "dz": -0.0035,
+          "droll": -0.0238,
+          "dpitch": -0.0155,
+          "dyaw": 0.0063
+        }
+      },
+      "tilt_deg": 99.2,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "15",
+      "filename": "grenade_0015.jpg",
+      "timestamp": "2026-10-08T14:24:11.109606",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.1087,
+        "y": 0.2215,
+        "z": 0.2001,
+        "roll": 0.0162,
+        "pitch": -0.4412,
+        "yaw": 1.5507,
+        "description": "Random_015",
+        "offsets": {
+          "dx": -0.0389,
+          "dy": -0.0216,
+          "dz": -0.0295,
+          "droll": 0.0142,
+          "dpitch": -0.0303,
+          "dyaw": 0.0005
+        }
+      },
+      "tilt_deg": 97.3,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "16",
+      "filename": "grenade_0016.jpg",
+      "timestamp": "2026-10-08T14:24:14.520470",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0543,
+        "y": 0.2496,
+        "z": 0.2055,
+        "roll": 0.0182,
+        "pitch": -0.3937,
+        "yaw": 1.571,
+        "description": "Random_016",
+        "offsets": {
+          "dx": 0.0155,
+          "dy": 0.0065,
+          "dz": -0.024,
+          "droll": 0.0243,
+          "dpitch": 0.0172,
+          "dyaw": 0.0191
+        }
+      },
+      "tilt_deg": 96.9,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "17",
+      "filename": "grenade_0017.jpg",
+      "timestamp": "2026-10-08T14:24:31.564503",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0435,
+        "y": 0.2669,
+        "z": 0.2081,
+        "roll": -0.0081,
+        "pitch": -0.4023,
+        "yaw": 1.5822,
+        "description": "Random_017",
+        "offsets": {
+          "dx": 0.0264,
+          "dy": 0.0237,
+          "dz": -0.0214,
+          "droll": 0.0025,
+          "dpitch": 0.0085,
+          "dyaw": 0.0294
+        }
+      },
+      "tilt_deg": 98.0,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "18",
+      "filename": "grenade_0018.jpg",
+      "timestamp": "2026-10-08T14:24:34.975043",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0616,
+        "y": 0.2361,
+        "z": 0.2194,
+        "roll": -0.0165,
+        "pitch": -0.3986,
+        "yaw": 1.5822,
+        "description": "Random_018",
+        "offsets": {
+          "dx": 0.0082,
+          "dy": -0.007,
+          "dz": -0.0101,
+          "droll": -0.0059,
+          "dpitch": 0.0122,
+          "dyaw": 0.0294
+        }
+      },
+      "tilt_deg": 98.7,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    },
+    {
+      "id": "19",
+      "filename": "grenade_0019.jpg",
+      "timestamp": "2026-10-08T14:24:47.098866",
+      "width": 640,
+      "height": 480,
+      "pose": {
+        "x": -0.0735,
+        "y": 0.2229,
+        "z": 0.2084,
+        "roll": 0.0355,
+        "pitch": -0.3853,
+        "yaw": 1.5163,
+        "description": "Random_019",
+        "offsets": {
+          "dx": -0.0037,
+          "dy": -0.0202,
+          "dz": -0.0211,
+          "droll": 0.0197,
+          "dpitch": 0.0253,
+          "dyaw": -0.0316
+        }
+      },
+      "tilt_deg": 99.3,
+      "dog_station_map": [
+        -0.54,
+        1.95,
+        -2.98
+      ]
+    }
+  ]
+}

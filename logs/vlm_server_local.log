@@ -1,0 +1,92 @@
+[vlm_server] 监听 http://0.0.0.0:8000 (/route, /bbox, /health)
+[vlm_server] 模型: /home/jzai/Documents/2026CICC第二届无人系统具身智能算法挑战赛/jezetek/FM9G4B-V/model  LoRA: /home/jzai/Documents/2026CICC第二届无人系统具身智能算法挑战赛/jezetek/FM9G4B-V/finetune/output_combined_lora_v3_5090/checkpoint-1500
+127.0.0.1 - - [07/Dec/2026 15:55:12] "GET /health HTTP/1.1" 503 -
+127.0.0.1 - - [07/Dec/2026 15:55:13] "GET /health HTTP/1.1" 503 -
+127.0.0.1 - - [07/Dec/2026 15:55:14] "GET /health HTTP/1.1" 503 -
+127.0.0.1 - - [07/Dec/2026 15:55:15] "GET /health HTTP/1.1" 200 -
+/home/jzai/.miniconda/envs/9G/lib/python3.10/site-packages/transformers/models/auto/image_processing_auto.py:513: FutureWarning: The image_processor_class argument is deprecated and will be removed in v4.42. Please use `slow_image_processor_class`, or `fast_image_processor_class` instead
+  warnings.warn(
+The `seen_tokens` attribute is deprecated and will be removed in v4.41. Use the `cache_position` model input instead.
+self.grid_size:  8
+self.num_queries:  64
+self.embed_dim:  2560
+self.num_heads:  16
+self.adaptive:  True
+self.max_size:  (70, 70)
+self.kv_dim:  1152
+[vlm_server] /route (1.07s) -> 分类: 导航, 操作, 取物, 移动, 交互
+127.0.0.1 - - [07/Dec/2026 15:57:53] "POST /route HTTP/1.1" 200 -
+[vlm_server] /bbox (1.21s) -> 烟雾弹位于 <box> 523 552 697 856</box>
+127.0.0.1 - - [07/Dec/2026 15:57:54] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /route (0.65s) -> {"task": "grasp", "target": "烟雾弹"}
+127.0.0.1 - - [07/Dec/2026 16:07:50] "POST /route HTTP/1.1" 200 -
+[vlm_server] /route (0.61s) -> {"task": "grasp", "target": "烟雾弹"}
+127.0.0.1 - - [07/Dec/2026 16:17:47] "POST /route HTTP/1.1" 200 -
+[vlm_server] /route (0.61s) -> {"task": "grasp", "target": "烟雾弹"}
+127.0.0.1 - - [07/Dec/2026 16:17:47] "POST /route HTTP/1.1" 200 -
+[vlm_server] /route (0.58s) -> {"task": "grasp", "target": "烟雾弹"}
+127.0.0.1 - - [07/Dec/2026 16:17:48] "POST /route HTTP/1.1" 200 -
+[vlm_server] /route (0.61s) -> {"task": "grasp", "target": "烟雾弹"}
+127.0.0.1 - - [07/Dec/2026 16:17:48] "POST /route HTTP/1.1" 200 -
+[vlm_server] /route (0.59s) -> {"task": "grasp", "target": "烟雾弹"}
+127.0.0.1 - - [07/Dec/2026 16:17:49] "POST /route HTTP/1.1" 200 -
+[vlm_server] /route (1.34s) -> {"task": "nav", "x": 0.29, "y": 6.75, "yaw": 1.57}
+127.0.0.1 - - [07/Dec/2026 16:19:26] "POST /route HTTP/1.1" 200 -
+[vlm_server] /route (1.29s) -> {"task": "nav", "x": 0.29, "y": 6.75, "yaw": 1.57}
+127.0.0.1 - - [07/Dec/2026 16:19:28] "POST /route HTTP/1.1" 200 -
+[vlm_server] /route (1.30s) -> {"task": "nav", "x": 0.29, "y": 6.75, "yaw": 1.57}
+127.0.0.1 - - [07/Dec/2026 16:19:29] "POST /route HTTP/1.1" 200 -
+127.0.0.1 - - [07/Dec/2026 16:21:17] "GET /docs HTTP/1.1" 404 -
+127.0.0.1 - - [07/Dec/2026 16:22:29] "GET /health HTTP/1.1" 200 -
+192.168.43.31 - - [07/Dec/2026 16:26:15] "GET /health HTTP/1.1" 200 -
+[vlm_server] 监听 http://0.0.0.0:8000 (/route, /bbox, /health)
+[vlm_server] 模型: /home/jzai/Documents/2026CICC第二届无人系统具身智能算法挑战赛/jezetek/FM9G4B-V/model  LoRA: /home/jzai/Documents/2026CICC第二届无人系统具身智能算法挑战赛/jezetek/FM9G4B-V/finetune/output_combined_lora_v3_5090/checkpoint-1500
+127.0.0.1 - - [08/Dec/2026 16:48:44] "GET /health HTTP/1.1" 503 -
+127.0.0.1 - - [08/Dec/2026 16:48:45] "GET /health HTTP/1.1" 503 -
+127.0.0.1 - - [08/Dec/2026 16:48:46] "GET /health HTTP/1.1" 503 -
+127.0.0.1 - - [08/Dec/2026 16:48:47] "GET /health HTTP/1.1" 200 -
+/home/jzai/.miniconda/envs/9G/lib/python3.10/site-packages/transformers/models/auto/image_processing_auto.py:513: FutureWarning: The image_processor_class argument is deprecated and will be removed in v4.42. Please use `slow_image_processor_class`, or `fast_image_processor_class` instead
+  warnings.warn(
+The `seen_tokens` attribute is deprecated and will be removed in v4.41. Use the `cache_position` model input instead.
+self.grid_size:  8
+self.num_queries:  64
+self.embed_dim:  2560
+self.num_heads:  16
+self.adaptive:  True
+self.max_size:  (70, 70)
+self.kv_dim:  1152
+[vlm_server] /bbox (2.00s) -> 烟雾弹位于 <box> 875 642 1000 944</box>
+192.168.43.31 - - [08/Dec/2026 17:06:21] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.15s) -> 烟雾弹位于 <box> 762 546 897 854</box>
+192.168.43.31 - - [08/Dec/2026 17:14:18] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.08s) -> 烟雾弹位于 <box> 772 654 891 938</box>
+192.168.43.31 - - [08/Dec/2026 17:20:44] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] 监听 http://0.0.0.0:8000 (/route, /bbox, /health)
+[vlm_server] 模型: /home/jzai/Documents/2026CICC第二届无人系统具身智能算法挑战赛/jezetek/FM9G4B-V/model  LoRA: /home/jzai/Documents/2026CICC第二届无人系统具身智能算法挑战赛/jezetek/FM9G4B-V/finetune/output_lora_real_v1
+127.0.0.1 - - [08/Dec/2026 20:52:26] "GET /health HTTP/1.1" 503 -
+127.0.0.1 - - [08/Dec/2026 20:52:27] "GET /health HTTP/1.1" 503 -
+127.0.0.1 - - [08/Dec/2026 20:52:28] "GET /health HTTP/1.1" 200 -
+/home/jzai/.miniconda/envs/9G/lib/python3.10/site-packages/transformers/models/auto/image_processing_auto.py:513: FutureWarning: The image_processor_class argument is deprecated and will be removed in v4.42. Please use `slow_image_processor_class`, or `fast_image_processor_class` instead
+  warnings.warn(
+The `seen_tokens` attribute is deprecated and will be removed in v4.41. Use the `cache_position` model input instead.
+self.grid_size:  8
+self.num_queries:  64
+self.embed_dim:  2560
+self.num_heads:  16
+self.adaptive:  True
+self.max_size:  (70, 70)
+self.kv_dim:  1152
+[vlm_server] /bbox (1.57s) -> 烟雾弹位于 <box> 11 42 588 529</box>
+192.168.43.31 - - [08/Dec/2026 23:10:42] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.29s) -> 烟雾弹位于 <box> 653 158 1000 873</box>
+192.168.43.31 - - [08/Dec/2026 23:36:56] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.25s) -> 烟雾弹位于 <box> 412 523 745 819</box>
+192.168.43.31 - - [08/Dec/2026 23:37:28] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.25s) -> 烟雾弹位于 <box> 186 237 694 796</box>
+192.168.43.31 - - [09/Dec/2026 00:12:36] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.23s) -> 烟雾弹位于 <box> 120 190 263 375</box>
+192.168.43.31 - - [09/Dec/2026 00:24:20] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.29s) -> 烟雾弹位于 <box> 662 523 841 750</box>
+192.168.43.31 - - [09/Dec/2026 00:29:52] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.25s) -> 烟雾弹位于 <box> 502 613 717 877</box>
+192.168.43.31 - - [09/Dec/2026 00:39:55] "POST /bbox HTTP/1.1" 200 -

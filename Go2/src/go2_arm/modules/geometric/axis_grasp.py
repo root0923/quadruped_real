@@ -358,116 +358,136 @@ def estimate_flashlight_grasp_pose(
     if cloud_cam.shape[0] < MIN_OBJECT_POINTS:
         raise RuntimeError(f"输入点云过少: {cloud_cam.shape[0]}")
 
-    # Step 1: 模板mask分割
-    object_cloud, table_cloud, _, mask_info = segment_by_template(
-        cloud_cam, template_aligned_cam)
-    if object_cloud.shape[0] < MIN_OBJECT_POINTS:
-        raise RuntimeError(
-            f"模板mask后物体点云过少: {object_cloud.shape[0]}，"
-            f"模板配准可能失败")
+    # 产物随各步完成即更新；异常时把已完成部分存盘，避免中途崩了啥都看不了
+    artifacts = {"input_cloud_cam": cloud_cam,
+                 "template_aligned_cam": template_aligned_cam}
 
-    # Step 2: 桌面平面拟合
-    if table_cloud.shape[0] >= MIN_TABLE_POINTS:
-        n_cam, d_plane, plane_info = fit_table_plane(table_cloud)
-        if plane_info["plane_residual_mean_mm"] > 3.0:
-            log.warning("[geometric] 桌面拟合残差偏大，"
-                          "桌面点可能混入物体点")
-        # Step 3: 剔除物体点中贴近桌面的接触带
-        contact = np.abs(object_cloud @ n_cam + d_plane)
-        kept = contact > CONTACT_REMOVE_DIST
-        if kept.sum() >= MIN_OBJECT_POINTS:
-            log.info(f"[geometric] 接触带剔除: "
-                          f"{len(object_cloud)-int(kept.sum())}点, "
-                          f"剩余{int(kept.sum())}点")
-            object_cloud = object_cloud[kept]
-    else:
-        # 桌面点不足时fallback: base +z在camera系下的方向
-        n_cam = T_base_cam[:3, :3].T @ np.array([0.0, 0.0, 1.0])
-        n_cam /= np.linalg.norm(n_cam)
-        plane_info = {"plane_point_count": int(table_cloud.shape[0]),
-                      "plane_residual_mean_mm": None}
-        log.warning(f"[geometric] 桌面点不足({table_cloud.shape[0]})，"
+    try:
+        # Step 1: 模板mask分割
+        object_cloud, table_cloud, _, mask_info = segment_by_template(
+            cloud_cam, template_aligned_cam)
+        artifacts["object_cloud_cam"] = object_cloud
+        artifacts["table_cloud_cam"] = table_cloud
+        if object_cloud.shape[0] < MIN_OBJECT_POINTS:
+            raise RuntimeError(
+                f"模板mask后物体点云过少: {object_cloud.shape[0]}，"
+                f"模板配准可能失败")
+
+        # Step 2: 桌面平面拟合
+        if table_cloud.shape[0] >= MIN_TABLE_POINTS:
+            n_cam, d_plane, plane_info = fit_table_plane(table_cloud)
+            if plane_info["plane_residual_mean_mm"] > 3.0:
+                log.warning("[geometric] 桌面拟合残差偏大，"
+                              "桌面点可能混入物体点")
+            # Step 3: 剔除物体点中贴近桌面的接触带
+            contact = np.abs(object_cloud @ n_cam + d_plane)
+            kept = contact > CONTACT_REMOVE_DIST
+            if kept.sum() >= MIN_OBJECT_POINTS:
+                log.info(f"[geometric] 接触带剔除: "
+                              f"{len(object_cloud)-int(kept.sum())}点, "
+                              f"剩余{int(kept.sum())}点")
+                object_cloud = object_cloud[kept]
+                artifacts["object_cloud_cam"] = object_cloud
+        else:
+            # 桌面点不足时fallback: base +z在camera系下的方向
+            n_cam = T_base_cam[:3, :3].T @ np.array([0.0, 0.0, 1.0])
+            n_cam /= np.linalg.norm(n_cam)
+            plane_info = {"plane_point_count": int(table_cloud.shape[0]),
+                          "plane_residual_mean_mm": None}
+            log.warning(f"[geometric] 桌面点不足({table_cloud.shape[0]})，"
                       "使用base +z方向作为法向量fallback")
 
-    # Step 4: 长轴拟合（PCA方向 + 散度最小化轴心）+ 反射补全
-    axis, center_pca, axis_info = fit_axis(object_cloud)
-    completed = complete_cloud(object_cloud, axis, center_pca)
-    center = completed.mean(axis=0)  # 补全质心，严格在轴上
-    log.info(f"[geometric] 长轴(camera系): {axis.round(4)}")
+        # Step 4: 长轴拟合（PCA方向 + 散度最小化轴心）+ 反射补全
+        axis, center_pca, axis_info = fit_axis(object_cloud)
+        completed = complete_cloud(object_cloud, axis, center_pca)
+        artifacts["completed_cam"] = completed
+        center = completed.mean(axis=0)  # 补全质心，严格在轴上
+        log.info(f"[geometric] 长轴(camera系): {axis.round(4)}")
 
-    # Step 5: 头尾判定（端部偏离判据）
-    t_centers, radii = radius_profile(completed, axis, center)
-    axis, sign_info = orient_axis_by_end_deviation(axis, t_centers, radii)
+        # Step 5: 头尾判定（端部偏离判据）
+        t_centers, radii = radius_profile(completed, axis, center)
+        axis, sign_info = orient_axis_by_end_deviation(axis, t_centers, radii)
 
-    # Step 6: 物体系（camera系下构造）
-    R_cam_obj = build_object_frame(axis, n_cam)
-    T_cam_obj = np.eye(4)
-    T_cam_obj[:3, :3] = R_cam_obj
-    T_cam_obj[:3, 3] = center
+        # Step 6: 物体系（camera系下构造）
+        R_cam_obj = build_object_frame(axis, n_cam)
+        T_cam_obj = np.eye(4)
+        T_cam_obj[:3, :3] = R_cam_obj
+        T_cam_obj[:3, 3] = center
 
-    # Step 7: TCP位姿
-    T_obj_tcp = np.eye(4)
-    T_obj_tcp[:3, :3] = R_OBJ_TCP
-    T_obj_tcp[:3, 3] = TCP_OFFSET_OBJ
+        # Step 7: TCP位姿
+        T_obj_tcp = np.eye(4)
+        T_obj_tcp[:3, :3] = R_OBJ_TCP
+        T_obj_tcp[:3, 3] = TCP_OFFSET_OBJ
 
-    T_base_obj = T_base_cam @ T_cam_obj
-    T_base_tcp = T_base_obj @ T_obj_tcp
+        T_base_obj = T_base_cam @ T_cam_obj
+        T_base_tcp = T_base_obj @ T_obj_tcp
 
-    # base系诊断量
-    R_base_cam = T_base_cam[:3, :3]
-    axis_base = R_base_cam @ axis
-    normal_base = R_base_cam @ n_cam
+        # base系诊断量
+        R_base_cam = T_base_cam[:3, :3]
+        axis_base = R_base_cam @ axis
+        normal_base = R_base_cam @ n_cam
 
-    length = float(2 * np.abs(t_centers).max()) if len(t_centers) else 0.0
-    if len(radii):
-        log.info(f"[geometric] 长轴长度≈{length*100:.1f}cm, "
-                      f"半径范围≈[{radii.min()*100:.1f}, {radii.max()*100:.1f}]cm")
-    log.info(f"[geometric] 头尾判定: {sign_info}")
-    log.info(f"[geometric] T_base_tcp:\n{T_base_tcp.round(4)}")
+        length = float(2 * np.abs(t_centers).max()) if len(t_centers) else 0.0
+        if len(radii):
+            log.info(f"[geometric] 长轴长度≈{length*100:.1f}cm, "
+                          f"半径范围≈[{radii.min()*100:.1f}, {radii.max()*100:.1f}]cm")
+        log.info(f"[geometric] 头尾判定: {sign_info}")
+        log.info(f"[geometric] T_base_tcp:\n{T_base_tcp.round(4)}")
 
-    result = {
-        "T_base_tcp": T_base_tcp,
-        "T_base_obj": T_base_obj,
-        "axis_base": axis_base,
-        "normal_base": normal_base,
-        "center_cam": center,
-        "completed_cam": completed,
-        "object_cloud_cam": object_cloud,
-        "table_cloud_cam": table_cloud,
-        "diagnostics": {
-            **mask_info,
-            **plane_info,
-            **axis_info,
-            **sign_info,
-            "t_centers": t_centers,
-            "radii": radii,
-            "axis_normal_dot": float(axis @ n_cam),
-        },
-    }
+        artifacts.update({
+            "T_base_tcp": T_base_tcp,
+            "T_base_obj": T_base_obj,
+            "axis_base": axis_base,
+            "normal_base": normal_base,
+            "center_cam": center,
+            "diagnostics": {
+                **mask_info,
+                **plane_info,
+                **axis_info,
+                **sign_info,
+                "t_centers": t_centers,
+                "radii": radii,
+                "axis_normal_dot": float(axis @ n_cam),
+            },
+        })
+        if save_dir is not None:
+            _save_results(artifacts, Path(save_dir))
+        return artifacts
+    except Exception as exc:
+        log.error(f"[geometric] 估计失败（{exc}），已完成步骤的中间结果仍会保存")
+        if save_dir is not None:
+            try:
+                _save_results(artifacts, Path(save_dir), error=str(exc))
+            except Exception:
+                pass
+        raise
 
-    if save_dir is not None:
-        _save_results(result, Path(save_dir))
-    return result
 
-
-def _save_results(result: dict, save_dir: Path):
+def _save_results(result: dict, save_dir: Path, error: Optional[str] = None):
     save_dir.mkdir(parents=True, exist_ok=True)
 
-    def _ply(points, color, name):
+    def _ply(key, color, name):
+        points = result.get(key)
+        if points is None or len(points) == 0:
+            return
         pcd = o3d.geometry.PointCloud()
-        pcd.points = o3d.utility.Vector3dVector(points)
+        pcd.points = o3d.utility.Vector3dVector(np.asarray(points, dtype=np.float64))
         pcd.paint_uniform_color(color)
         o3d.io.write_point_cloud(str(save_dir / name), pcd)
 
-    _ply(result["object_cloud_cam"], [1, 0, 0], "10_object_cloud_cam.ply")
-    _ply(result["completed_cam"], [0, 1, 0], "11_completed_cloud_cam.ply")
-    _ply(result["table_cloud_cam"], [0.4, 0.4, 1.0], "11_table_cloud_cam.ply")
+    _ply("input_cloud_cam", [0.6, 0.6, 0.6], "09_input_cloud_cam.ply")
+    _ply("object_cloud_cam", [1, 0, 0], "10_object_cloud_cam.ply")
+    _ply("completed_cam", [0, 1, 0], "11_completed_cloud_cam.ply")
+    _ply("table_cloud_cam", [0.4, 0.4, 1.0], "11_table_cloud_cam.ply")
 
-    np.savez(
-        save_dir / "12_grasp_result.npz",
-        T_base_tcp=result["T_base_tcp"],
-        T_base_obj=result["T_base_obj"],
-        axis_base=result["axis_base"],
-        normal_base=result["normal_base"],
-    )
-    log.info(f"[geometric] 中间结果已保存: {save_dir}")
+    error_path = save_dir / "00_error.txt"
+    if error is None:
+        error_path.unlink(missing_ok=True)
+        poses = [k for k in ("T_base_tcp", "T_base_obj", "axis_base", "normal_base")
+                 if k in result]
+        if len(poses) == 4:
+            np.savez(save_dir / "12_grasp_result.npz", **{k: result[k] for k in poses})
+    else:
+        error_path.write_text(error + "\n", encoding="utf-8")
+    log.info(f"[geometric] 中间结果已保存: {save_dir}"
+             + ("（流程未走完，仅部分产物）" if error else ""))
