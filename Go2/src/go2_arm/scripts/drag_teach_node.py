@@ -18,6 +18,7 @@ import argparse
 import sys
 import threading
 import time
+from datetime import datetime
 from pathlib import Path
 
 GO_ARM_DIR = Path(__file__).resolve().parent.parent
@@ -215,11 +216,19 @@ class DragTeachNode(Node):
         T_base_flange = self.arm.pose(timeout=2.0)
 
         bbox = self.call_bbox(query)
-        cfg_mod.DEBUG_DIR.mkdir(parents=True, exist_ok=True)
+        h, w = rgb.shape[:2]
+        expand = 20
+        bbox = [
+            max(int(bbox[0]) - expand, 0),
+            max(int(bbox[1]) - expand, 0),
+            min(int(bbox[2]) + expand, w - 1),
+            min(int(bbox[3]) + expand, h - 1),
+        ]
+        log(f"BBOX（扩张 {expand}px 后）: {bbox}")
         vis = rgb.copy()
         cv2.rectangle(vis, (bbox[0], bbox[1]), (bbox[2], bbox[3]), (0, 255, 0), 2)
-        cv2.imwrite(str(cfg_mod.DEBUG_DIR / "00_rgb.png"), rgb)
-        cv2.imwrite(str(cfg_mod.DEBUG_DIR / "00_rgb_bbox.png"), vis)
+        cv2.imwrite(str(self.debug_dir / "00_rgb.png"), rgb)
+        cv2.imwrite(str(self.debug_dir / "00_rgb_bbox.png"), vis)
         mask = create_mask_from_bbox(bbox, rgb.shape[:2])
         template_path = self._grasp["templates"][self.object_name]
 
@@ -237,11 +246,10 @@ class DragTeachNode(Node):
             T_base_cam = T_base_flange @ self._t_flange_cam
             result = estimate_flashlight_grasp_pose(
                 cloud_cam=cloud_cam, template_aligned_cam=template_aligned, T_base_cam=T_base_cam,
-                save_dir=cfg_mod.DEBUG_DIR,
+                save_dir=self.debug_dir,
             )
             return result["T_base_tcp"], "几何法"
 
-        cfg_mod.DEBUG_DIR.mkdir(parents=True, exist_ok=True)
         T_pred = estimate_grasp_pose_from_bbox(
             mask=mask,
             depth=depth,
@@ -251,17 +259,20 @@ class DragTeachNode(Node):
             template_path=template_path,
             icp_voxel_size=self._grasp["icp_voxel_size"],
             voxel_leaf_size=self._grasp["voxel_leaf_size"],
-            save_dir=cfg_mod.DEBUG_DIR,
+            save_dir=self.debug_dir,
             enable_cluster=True,
         )
         return T_pred, "ICP"
 
     def run(self):
         self.wait_ready()
+        # 每次运行独占一个时间戳目录，调试产物不互相覆盖
+        self.debug_dir = cfg_mod.DEBUG_DIR / f"{datetime.now():%Y%m%d_%H%M%S}_teach_{self.object_name}"
+        self.debug_dir.mkdir(parents=True, exist_ok=True)
+        log(f"示教产物目录: {self.debug_dir}")
         # 动臂之前先把相机快照落盘（注意：检测用的是 Home 到位后的最新帧，不是这张）
-        cfg_mod.DEBUG_DIR.mkdir(parents=True, exist_ok=True)
-        cv2.imwrite(str(cfg_mod.DEBUG_DIR / "00_rgb_before_home.png"), self.rgb_image)
-        np.save(str(cfg_mod.DEBUG_DIR / "00_depth_before_home.npy"), self.depth_image)
+        cv2.imwrite(str(self.debug_dir / "00_rgb_before_home.png"), self.rgb_image)
+        np.save(str(self.debug_dir / "00_depth_before_home.npy"), self.depth_image)
         self.move_to_home()
         T_predict, source = self.estimate_predict_pose()
         log(f"预测位姿（{source}）:\n{T_predict}")

@@ -13,8 +13,9 @@ ICP对这类物体的解不唯一（绕轴任意旋转都能对上侧面点云�
      - 方向: PCA（细长物体最大特征向量，方向足够准）
      - 位置: 逐轴向bin"半径散度最小化"——回转体在正确轴心下同一轴向
        位置的所有点半径相同，轴心偏移会使bin内半径发散（2参数优化）
-  5. 关于拟合轴反射补全点云 → 补全质心必在轴上 → 抓取中心
-  6. 沿轴半径轮廓 → 头尾判定（端部偏离主体半径更大的一端为头）→ +a指向头部
+  5. 抓取中心: 物体点在拟合轴上垂足的均值（垂足都在轴上）
+  6. 沿轴半径轮廓（直接用提取的物体点云计算）→ 头尾判定
+     （端部偏离主体半径更大的一端为头）→ +a指向头部
   7. 物体系: x=+a(指向头部), z=+n(上), y=n×x
   8. T_base_tcp = T_base_cam @ T_cam_obj @ T_obj_tcp
 
@@ -201,37 +202,19 @@ def fit_axis(pts: np.ndarray, bins: int = PROFILE_BINS
     return u, center, info
 
 
-def _reflect_about_axis(pts: np.ndarray, axis: np.ndarray,
-                        center: np.ndarray) -> np.ndarray:
-    """把点关于过center、方向axis的直线反射（回转体补全）"""
-    d = pts - center
-    proj = np.outer(d @ axis, axis)
-    return center + 2.0 * proj - d
-
-
-def complete_cloud(observed: np.ndarray, axis: np.ndarray,
-                   center: np.ndarray) -> np.ndarray:
-    """
-    关于拟合轴反射补全。补全点云的质心严格落在轴上
-    （点与其反射的中点=垂足，垂足均在轴上）。
-    """
-    refl = _reflect_about_axis(observed, axis, center)
-    return np.vstack([observed, refl])
-
-
 # ==================== Step 3: 半径轮廓 → 头尾判定 ====================
 
-def radius_profile(completed: np.ndarray, axis: np.ndarray,
+def radius_profile(object_pts: np.ndarray, axis: np.ndarray,
                    center: np.ndarray, bins: int = PROFILE_BINS
                    ) -> Tuple[np.ndarray, np.ndarray]:
     """
-    沿轴的半径轮廓（回转体每个轴向位置的半径）。
+    沿轴的半径轮廓（回转体每个轴向位置的半径），直接用提取的物体点计算。
 
     Returns:
         (t_centers, radii): 各bin中心的轴向坐标和该bin内半径的中位数
     """
-    t = (completed - center) @ axis
-    radial = completed - center - np.outer(t, axis)
+    t = (object_pts - center) @ axis
+    radial = object_pts - center - np.outer(t, axis)
     r = np.linalg.norm(radial, axis=1)
 
     edges = np.linspace(t.min(), t.max(), bins + 1)
@@ -350,7 +333,6 @@ def estimate_flashlight_grasp_pose(
           axis_base     长轴方向(base系, +指向头部)
           normal_base   桌面法向量(base系)
           center_cam    轴上质心(camera系)
-          completed_cam 补全点云(camera系)
           diagnostics   各步中间量
     """
     cloud_cam = np.asarray(cloud_cam, dtype=np.float64)
@@ -397,15 +379,15 @@ def estimate_flashlight_grasp_pose(
             log.warning(f"[geometric] 桌面点不足({table_cloud.shape[0]})，"
                       "使用base +z方向作为法向量fallback")
 
-        # Step 4: 长轴拟合（PCA方向 + 散度最小化轴心）+ 反射补全
+        # Step 4: 长轴拟合（PCA方向 + 散度最小化轴心）
         axis, center_pca, axis_info = fit_axis(object_cloud)
-        completed = complete_cloud(object_cloud, axis, center_pca)
-        artifacts["completed_cam"] = completed
-        center = completed.mean(axis=0)  # 补全质心，严格在轴上
+        # 抓取中心 = 物体点在轴上垂足的均值（垂足均在轴上；与反射补全质心严格等价）
+        t_axis = (object_cloud - center_pca) @ axis
+        center = center_pca + axis * t_axis.mean()
         log.info(f"[geometric] 长轴(camera系): {axis.round(4)}")
 
-        # Step 5: 头尾判定（端部偏离判据）
-        t_centers, radii = radius_profile(completed, axis, center)
+        # Step 5: 头尾判定（端部偏离判据，直接用物体点）
+        t_centers, radii = radius_profile(object_cloud, axis, center)
         axis, sign_info = orient_axis_by_end_deviation(axis, t_centers, radii)
 
         # Step 6: 物体系（camera系下构造）
@@ -477,7 +459,6 @@ def _save_results(result: dict, save_dir: Path, error: Optional[str] = None):
 
     _ply("input_cloud_cam", [0.6, 0.6, 0.6], "09_input_cloud_cam.ply")
     _ply("object_cloud_cam", [1, 0, 0], "10_object_cloud_cam.ply")
-    _ply("completed_cam", [0, 1, 0], "11_completed_cloud_cam.ply")
     _ply("table_cloud_cam", [0.4, 0.4, 1.0], "11_table_cloud_cam.ply")
 
     error_path = save_dir / "00_error.txt"

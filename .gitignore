@@ -21,12 +21,15 @@ inference/FM9G4B-V/
 FM9G4B-V/finetune/*_dataset/
 FM9G4B-V/finetune/data_collection/
 FM9G4B-V/finetune/output_*/
-FM9G4B-V/finetune/test_*results*/
+FM9G4B-V/finetune/test_*/
 FM9G4B-V/finetune/instruction_eval/
 FM9G4B-V/finetune/data.json
 FM9G4B-V/finetune/train_v*.json
 FM9G4B-V/finetune/multi_object_dataset_jiuge/
 FM9G4B-V/finetune/*.log
+FM9G4B-V/finetune/.vscode/
+FM9G4B-V/finetune/sim/
+
 
 # IDE 实时数据库（文件持续变化，会破坏 git add；任意层级，嵌套的 finetune/.vscode 里有一个 887M 的）
 **/.vscode/browse.vc.db*

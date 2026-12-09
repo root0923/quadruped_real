@@ -90,3 +90,243 @@ self.kv_dim:  1152
 192.168.43.31 - - [09/Dec/2026 00:29:52] "POST /bbox HTTP/1.1" 200 -
 [vlm_server] /bbox (1.25s) -> 烟雾弹位于 <box> 502 613 717 877</box>
 192.168.43.31 - - [09/Dec/2026 00:39:55] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.24s) -> 烟雾弹位于 <box> 502 558 656 819</box>
+192.168.43.31 - - [09/Dec/2026 01:02:13] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.24s) -> 烟雾弹位于 <box> 698 435 856 719</box>
+192.168.43.31 - - [09/Dec/2026 01:03:03] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.21s) -> 烟雾弹位于 <box> 412 392 609 654</box>
+192.168.43.31 - - [09/Dec/2026 01:03:18] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.23s) -> 烟雾弹位于 <box> 431 415 609 685</box>
+192.168.43.31 - - [09/Dec/2026 01:03:56] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.28s) -> 烟雾弹位于 <box> 386 415 573 719</box>
+192.168.43.31 - - [09/Dec/2026 01:04:28] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.22s) -> 烟雾弹位于 <box> 386 477 597 769</box>
+192.168.43.31 - - [09/Dec/2026 01:08:59] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.23s) -> 烟雾弹位于 <box> 598 444 742 731</box>
+192.168.43.31 - - [09/Dec/2026 01:14:12] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.27s) -> 烟雾弹位于 <box> 620 435 767 729</box>
+192.168.43.31 - - [09/Dec/2026 01:17:07] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.22s) -> 烟雾弹位于 <box> 295 519 583 869</box>
+192.168.43.31 - - [09/Dec/2026 01:18:34] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.27s) -> 烟雾弹位于 <box> 463 415 841 752</box>
+192.168.43.31 - - [09/Dec/2026 01:19:03] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.21s) -> 烟雾弹位于 <box> 294 75 586 498</box>
+192.168.43.31 - - [09/Dec/2026 01:20:05] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.23s) -> 烟雾弹位于 <box> 423 119 695 485</box>
+192.168.43.31 - - [09/Dec/2026 01:20:22] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.24s) -> 烟雾弹位于 <box> 502 415 714 685</box>
+192.168.43.31 - - [09/Dec/2026 01:23:05] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.14s) -> 烟雾弹位于 <box> 488 2 711 196</box>
+192.168.43.31 - - [09/Dec/2026 01:25:30] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.25s) -> 烟雾弹位于 <box> 562 192 742 435</box>
+192.168.43.31 - - [09/Dec/2026 01:25:54] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.23s) -> 烟雾弹位于 <box> 614 523 805 788</box>
+192.168.43.31 - - [09/Dec/2026 01:26:07] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.29s) -> 烟雾弹位于 <box> 502 415 617 765</box>
+192.168.43.31 - - [09/Dec/2026 01:27:00] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.24s) -> 烟雾弹位于 <box> 500 435 617 788</box>
+192.168.43.31 - - [09/Dec/2026 01:27:30] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.27s) -> 烟雾弹位于 <box> 423 529 609 788</box>
+192.168.43.31 - - [09/Dec/2026 01:28:08] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] 监听 http://0.0.0.0:8000 (/route, /bbox, /health)
+[vlm_server] 模型: /home/jzai/Documents/2026CICC第二届无人系统具身智能算法挑战赛/jezetek/FM9G4B-V/model  LoRA: /home/jzai/Documents/2026CICC第二届无人系统具身智能算法挑战赛/jezetek/FM9G4B-V/finetune/output_lora_real_v1
+127.0.0.1 - - [09/Dec/2026 11:02:05] "GET /health HTTP/1.1" 503 -
+127.0.0.1 - - [09/Dec/2026 11:02:06] "GET /health HTTP/1.1" 503 -
+127.0.0.1 - - [09/Dec/2026 11:02:07] "GET /health HTTP/1.1" 200 -
+Exception in thread Thread-1 (load_model):
+Traceback (most recent call last):
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/threading.py", line 1016, in _bootstrap_inner
+    self.run()
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/threading.py", line 953, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/jzai/Documents/2026CICC第二届无人系统具身智能算法挑战赛/jezetek/tools/vlm_server.py", line 58, in load_model
+    model = PeftModel.from_pretrained(model, lora_dir)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/site-packages/peft/peft_model.py", line 565, in from_pretrained
+    model = cls(
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/site-packages/peft/peft_model.py", line 176, in __init__
+    self.base_model = cls(model, {adapter_name: peft_config}, adapter_name)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/site-packages/peft/tuners/lora/model.py", line 141, in __init__
+    super().__init__(model, config, adapter_name, low_cpu_mem_usage=low_cpu_mem_usage)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/site-packages/peft/tuners/tuners_utils.py", line 184, in __init__
+    self.inject_adapter(self.model, adapter_name, low_cpu_mem_usage=low_cpu_mem_usage)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/site-packages/peft/tuners/tuners_utils.py", line 483, in inject_adapter
+    new_module = ModulesToSaveWrapper(target, adapter_name)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/site-packages/peft/utils/other.py", line 212, in __init__
+    self.update(adapter_name)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/site-packages/peft/utils/other.py", line 278, in update
+    self.modules_to_save.update(torch.nn.ModuleDict({adapter_name: copy.deepcopy(self.original_module)}))
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 271, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 231, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 231, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 271, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 231, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 231, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 271, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 231, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 231, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 271, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 231, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 231, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 271, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 231, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 231, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 172, in deepcopy
+    y = _reconstruct(x, memo, *rv)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 271, in _reconstruct
+    state = deepcopy(state, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 231, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 146, in deepcopy
+    y = copier(x, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 231, in _deepcopy_dict
+    y[deepcopy(key, memo)] = deepcopy(value, memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/copy.py", line 153, in deepcopy
+    y = copier(memo)
+  File "/home/jzai/.miniconda/envs/9G/lib/python3.10/site-packages/torch/nn/parameter.py", line 68, in __deepcopy__
+    self.data.clone(memory_format=torch.preserve_format), self.requires_grad
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 20.00 MiB. GPU 0 has a total capacity of 23.42 GiB of which 40.12 MiB is free. Process 628942 has 12.41 GiB memory in use. Including non-PyTorch memory, this process has 10.47 GiB memory in use. Of the allocated memory 10.19 GiB is allocated by PyTorch, and 38.80 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+127.0.0.1 - - [09/Dec/2026 11:02:23] "GET /health HTTP/1.1" 200 -
+192.168.43.31 - - [09/Dec/2026 11:02:25] "GET /health HTTP/1.1" 200 -
+/home/jzai/.miniconda/envs/9G/lib/python3.10/site-packages/transformers/models/auto/image_processing_auto.py:513: FutureWarning: The image_processor_class argument is deprecated and will be removed in v4.42. Please use `slow_image_processor_class`, or `fast_image_processor_class` instead
+  warnings.warn(
+The `seen_tokens` attribute is deprecated and will be removed in v4.41. Use the `cache_position` model input instead.
+self.grid_size:  8
+self.num_queries:  64
+self.embed_dim:  2560
+self.num_heads:  16
+self.adaptive:  True
+self.max_size:  (70, 70)
+self.kv_dim:  1152
+[vlm_server] /bbox (1.34s) -> <box> 580 410 670 620</box>
+192.168.43.31 - - [09/Dec/2026 11:04:19] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.07s) -> ![ ](https://i.imgur.com/U7s1KzZ.jpg)
+192.168.43.31 - - [09/Dec/2026 11:05:17] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (0.51s) -> ![图片中的烟雾弹]
+192.168.43.31 - - [09/Dec/2026 11:06:38] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (0.44s) -> ![
+
+]
+192.168.43.31 - - [09/Dec/2026 11:07:36] "POST /bbox HTTP/1.1" 200 -
+192.168.43.31 - - [09/Dec/2026 11:12:18] "GET /health HTTP/1.1" 200 -
+[vlm_server] /bbox (1.02s) -> 这是一个M18烟雾弹，通常用于军事或战术演习中制造烟幕。
+192.168.43.31 - - [09/Dec/2026 11:13:03] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (0.91s) -> <box> 750 460 910 810</box>
+127.0.0.1 - - [09/Dec/2026 11:14:06] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (0.73s) -> 根据图片中的描述，框出图中的烟雾弹。
+127.0.0.1 - - [09/Dec/2026 11:14:07] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (0.97s) -> <box> 750 610 930 820</box>
+127.0.0.1 - - [09/Dec/2026 11:14:08] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] 监听 http://0.0.0.0:8000 (/route, /bbox, /health)
+[vlm_server] 模型: /home/jzai/Documents/2026CICC第二届无人系统具身智能算法挑战赛/jezetek/FM9G4B-V/model  LoRA: /home/jzai/Documents/2026CICC第二届无人系统具身智能算法挑战赛/jezetek/FM9G4B-V/finetune/output_lora_real_v1
+127.0.0.1 - - [09/Dec/2026 11:14:23] "GET /health HTTP/1.1" 503 -
+127.0.0.1 - - [09/Dec/2026 11:14:24] "GET /health HTTP/1.1" 503 -
+127.0.0.1 - - [09/Dec/2026 11:14:25] "GET /health HTTP/1.1" 200 -
+/home/jzai/.miniconda/envs/9G/lib/python3.10/site-packages/transformers/models/auto/image_processing_auto.py:513: FutureWarning: The image_processor_class argument is deprecated and will be removed in v4.42. Please use `slow_image_processor_class`, or `fast_image_processor_class` instead
+  warnings.warn(
+The `seen_tokens` attribute is deprecated and will be removed in v4.41. Use the `cache_position` model input instead.
+self.grid_size:  8
+self.num_queries:  64
+self.embed_dim:  2560
+self.num_heads:  16
+self.adaptive:  True
+self.max_size:  (70, 70)
+self.kv_dim:  1152
+[vlm_server] /bbox (1.57s) -> 烟雾弹位于 <box> 802 469 955 798</box>
+127.0.0.1 - - [09/Dec/2026 11:14:38] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.26s) -> 烟雾弹位于 <box> 802 469 955 796</box>
+127.0.0.1 - - [09/Dec/2026 11:14:39] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.20s) -> 烟雾弹位于 <box> 802 467 955 802</box>
+127.0.0.1 - - [09/Dec/2026 11:14:40] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.21s) -> 烟雾弹位于 <box> 803 469 955 796</box>
+127.0.0.1 - - [09/Dec/2026 11:14:42] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.28s) -> 烟雾弹位于 <box> 802 469 955 808</box>
+127.0.0.1 - - [09/Dec/2026 11:14:43] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.28s) -> 烟雾弹位于 <box> 805 469 955 796</box>
+127.0.0.1 - - [09/Dec/2026 11:14:44] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.24s) -> 烟雾弹位于 <box> 803 469 955 804</box>
+127.0.0.1 - - [09/Dec/2026 11:14:45] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.22s) -> 烟雾弹位于 <box> 803 469 955 798</box>
+127.0.0.1 - - [09/Dec/2026 11:14:47] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.24s) -> 烟雾弹位于 <box> 803 469 952 796</box>
+127.0.0.1 - - [09/Dec/2026 11:14:48] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.21s) -> 烟雾弹位于 <box> 805 467 955 796</box>
+127.0.0.1 - - [09/Dec/2026 11:14:49] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.18s) -> 烟雾弹位于 <box> 583 425 697 729</box>
+192.168.43.31 - - [09/Dec/2026 11:15:00] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.23s) -> 烟雾弹位于 <box> 745 388 1000 712</box>
+192.168.43.31 - - [09/Dec/2026 11:21:47] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.18s) -> 烟雾弹位于 <box> 573 312 841 679</box>
+192.168.43.31 - - [09/Dec/2026 11:23:19] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.18s) -> 烟雾弹位于 <box> 680 373 831 773</box>
+192.168.43.31 - - [09/Dec/2026 11:23:45] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.26s) -> 烟雾弹位于 <box> 850 565 1000 1000</box>
+192.168.43.31 - - [09/Dec/2026 11:24:59] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.20s) -> 烟雾弹位于 <box> 273 385 416 796</box>
+192.168.43.31 - - [09/Dec/2026 11:26:25] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.18s) -> 烟雾弹位于 <box> 120 319 295 765</box>
+192.168.43.31 - - [09/Dec/2026 11:27:01] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.19s) -> 烟雾弹位于 <box> 142 298 306 652</box>
+192.168.43.31 - - [09/Dec/2026 11:31:00] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.19s) -> 烟雾弹位于 <box> 241 379 425 788</box>
+192.168.43.31 - - [09/Dec/2026 11:33:36] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.19s) -> 烟雾弹位于 <box> 291 458 562 869</box>
+192.168.43.31 - - [09/Dec/2026 11:34:38] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.18s) -> 烟雾弹位于 <box> 197 469 480 838</box>
+192.168.43.31 - - [09/Dec/2026 11:36:32] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.19s) -> 烟雾弹位于 <box> 186 452 475 833</box>
+192.168.43.31 - - [09/Dec/2026 11:38:37] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.18s) -> 烟雾弹位于 <box> 291 548 566 904</box>
+192.168.43.31 - - [09/Dec/2026 11:39:29] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.24s) -> 烟雾弹位于 <box> 273 654 536 1000</box>
+192.168.43.31 - - [09/Dec/2026 11:40:17] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.23s) -> 烟雾弹位于 <box> 291 685 566 1000</box>
+192.168.43.31 - - [09/Dec/2026 11:41:51] "POST /bbox HTTP/1.1" 200 -
+[vlm_server] /bbox (1.19s) -> 烟雾弹位于 <box> 362 508 527 960</box>
+192.168.43.31 - - [09/Dec/2026 11:42:19] "POST /bbox HTTP/1.1" 200 -

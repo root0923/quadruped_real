@@ -190,25 +190,15 @@ go2_brain 调的九格模型服务跑在 DGX Spark 服务器（192.168.1.126）�
 
 ## 六、真机待确认清单（TODO）
 
-### A. 机械臂上电核对（今天/明天上电时，无需建模）
+### A. 机械臂上电核对
 - [ ] **mode=4 单次下发 vs 2Hz 重发**：观察重发是否顿挫（顿挫则 `goal_republish_hz:=0.0`）
-- [ ] **重力补偿（mode=3）带腕部相机是否下坠**：拖动示教切模式前先单手扶住臂
 - [ ] **速度合规**：`commissioning_check` 记录 `joint_vel` 峰值，超赛规上限则切自研限速轨迹层
 - [ ] **方舟内置 IK 选枝**：大角度运动是否甩肘/翻转
 
-### B. 标定与抓取数据（需要实物，`Go2/src/go2_arm/config/`）
-- [ ] **手眼矩阵复核**：官方硬编码值 vs 实物，拍照验证（`grasp_debug_node` 或 `save_pointcloud.py`）
-- [ ] **真实物体模板**：`save_pointcloud.py` 采集手电筒/手雷/烟雾弹三点云替换 `templates/*.ply`
-- [ ] **拖动示教修正**：`drag_teach_node.py --object <名>` 对三种物资各跑一遍，生成 `corrections/geometric/*.npy`（ICP 与 `icp_corrections` 留空不用）
-- [ ] **抓深微调 `grasp.z_offset`**：当前全 0，实测后微调
-- [ ] **Home 位姿**：官方 Home = (0.01, −0.18, 0.19; 0.001, 1.20, −1.50)，验证拍照视野合适，不合适再改 yaml
-
 ### D. 导航
-- [ ] **赛场建图**：官方预建图 `~/Go2/map/nav.pgm` 是走廊环境不是赛场，需用官方 go2_nav 重新建图
 - [ ] **导航点更新**：建图后替换 `go2_brain/scripts/go2_brain.py` 里 `SYSTEM_PROMPT` 的坐标（当前是仿真值）
 - [ ] **队友导航替换**：改 `go2_brain.py` 的 `navigate()` 一个函数即可（入口已收敛）
 
 ### E. 系统
 - [ ] **抓取时底盘姿态**：狗站姿下臂的可达性；是否需要抓取时锁腿/停止导航
 - [ ] **DDS 域**：我们 dry-run 用 `ROS_DOMAIN_ID=42` 隔离；真机正式跑与官方同域（默认 0），确认无冲突
-- [ ] **仓库提交**：所有我们的代码未 commit；仓库是 public（含官方代码，许可证限制再分发），提交/推送前用户确认

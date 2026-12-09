@@ -114,7 +114,7 @@ geometric:
   # 场景点到对齐模板的最近距离: <template_obj_dist 判为物体, >template_table_dist 判为桌面
   # (实测距离分布双峰: 物体 0~5mm, 桌面 8~20mm, 中间空档)
   template_obj_dist: 0.004
-  template_table_dist: 0.008
+  template_table_dist: 0.010
   min_table_points: 30        # 桌面点少于该数则放弃拟合, 用 base +z 方向 fallback
   contact_remove_dist: 0.002  # 物体点中距桌面小于该值的接触带剔除（米）
   min_object_points: 200      # 模板 mask 后物体点云最少点数

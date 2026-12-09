@@ -280,7 +280,7 @@ class Go2GraspNode(Node):
 
         bbox_xyxy = self._detect_bbox(rgb_image, query)
         h, w = rgb_image.shape[:2]
-        expand = 2
+        expand = 20
         bbox_xyxy = [
             max(int(bbox_xyxy[0]) - expand, 0),
             max(int(bbox_xyxy[1]) - expand, 0),

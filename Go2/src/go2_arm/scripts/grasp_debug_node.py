@@ -13,6 +13,7 @@ import argparse
 import sys
 import threading
 import time
+from datetime import datetime
 from pathlib import Path
 
 import cv2
@@ -176,14 +177,13 @@ class GraspDebugNode(Node):
         bbox = self._detect_bbox(rgb, query)
         vis = rgb.copy()
         cv2.rectangle(vis, (bbox[0], bbox[1]), (bbox[2], bbox[3]), (0, 255, 0), 2)
-        cfg_mod.DEBUG_DIR.mkdir(parents=True, exist_ok=True)
-        cv2.imwrite(str(cfg_mod.DEBUG_DIR / "00_rgb_bbox.png"), vis)
+        cv2.imwrite(str(self.debug_dir / "00_rgb_bbox.png"), vis)
         h, w = rgb.shape[:2]
         bbox = [
-            max(int(bbox[0]) - 2, 0),
-            max(int(bbox[1]) - 2, 0),
-            min(int(bbox[2]) + 2, w - 1),
-            min(int(bbox[3]) + 2, h - 1),
+            max(int(bbox[0]) - 20, 0),
+            max(int(bbox[1]) - 20, 0),
+            min(int(bbox[2]) + 20, w - 1),
+            min(int(bbox[3]) + 20, h - 1),
         ]
         mask = create_mask_from_bbox(bbox, rgb.shape[:2])
         template_path = self._grasp["templates"][self.object_name]
@@ -202,7 +202,7 @@ class GraspDebugNode(Node):
             T_base_cam = T_base_flange @ self._t_flange_cam
             T_pred = estimate_flashlight_grasp_pose(
                 cloud_cam=cloud_cam, template_aligned_cam=template_aligned, T_base_cam=T_base_cam,
-                save_dir=cfg_mod.DEBUG_DIR,
+                save_dir=self.debug_dir,
             )["T_base_tcp"]
             correction_path = self._grasp["geometric_corrections"].get(self.object_name)
         else:
@@ -215,7 +215,7 @@ class GraspDebugNode(Node):
                 template_path=template_path,
                 icp_voxel_size=self._grasp["icp_voxel_size"],
                 voxel_leaf_size=self._grasp["voxel_leaf_size"],
-                save_dir=cfg_mod.DEBUG_DIR,
+                save_dir=self.debug_dir,
                 enable_cluster=True,
             )
             correction_path = self._grasp["icp_corrections"].get(self.object_name)
@@ -249,12 +249,15 @@ class GraspDebugNode(Node):
         )
         self.arm.status(timeout=10.0)
 
+        # 每次运行独占一个时间戳目录，调试产物不互相覆盖
+        self.debug_dir = cfg_mod.DEBUG_DIR / f"{datetime.now():%Y%m%d_%H%M%S}_debug_{self.object_name}"
+        self.debug_dir.mkdir(parents=True, exist_ok=True)
+        log(f"调试产物目录: {self.debug_dir}")
         # 动臂之前先把相机快照落盘（注意：检测用的是 Home 到位后的最新帧，不是这张）
-        cfg_mod.DEBUG_DIR.mkdir(parents=True, exist_ok=True)
-        cv2.imwrite(str(cfg_mod.DEBUG_DIR / "00_rgb_before_home.png"), self.rgb_image)
-        cv2.imwrite(str(cfg_mod.DEBUG_DIR / "00_depth_before_home.png"),
+        cv2.imwrite(str(self.debug_dir / "00_rgb_before_home.png"), self.rgb_image)
+        cv2.imwrite(str(self.debug_dir / "00_depth_before_home.png"),
                     np.clip(self.depth_image / 2.0 * 255, 0, 255).astype(np.uint8))
-        np.save(str(cfg_mod.DEBUG_DIR / "00_depth_before_home.npy"), self.depth_image)
+        np.save(str(self.debug_dir / "00_depth_before_home.npy"), self.depth_image)
 
         T_home = poses.xyzrpy_to_matrix(self._home_pose)
         # 全程张开夹爪，不闭合
@@ -273,6 +276,7 @@ class GraspDebugNode(Node):
         self.visualizer.publish_approach_pose(T_approach)
 
         self._move_and_wait(T_approach, "Approach（目标上方）", tol=0.02)
+        self._input("已到目标上方。按回车下降到抓取点: ")
         self._move_and_wait(T_target, "Descent（到达目标，不闭合夹爪）", tol=0.02)
 
         self._input("已到目标位姿（夹爪保持张开）。检查完毕后按回车返回 Home: ")
