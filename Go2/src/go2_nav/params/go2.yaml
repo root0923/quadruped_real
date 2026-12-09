@@ -230,7 +230,11 @@ global_costmap:
       footprint_padding: 0.01
 
       resolution: 0.05
-      track_unknown_space: true
+      # false: the competition map is 84% unknown (unscanned floor). With this
+      # true the planner treats all of it as blocked and the robot cannot leave
+      # the small island of scanned cells. Only real obstacles (value 0) matter
+      # here, so unknown is declared passable.
+      track_unknown_space: false
       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
