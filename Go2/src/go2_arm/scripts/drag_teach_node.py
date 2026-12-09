@@ -11,8 +11,9 @@
 用法：
     ros2 run go2_arm drag_teach_node.py --object 烟雾弹 --method geometric
 
-前提：只开官方 X5Controller（本节点直接发 /arm_cmd 切模式，不能同时开官方 visual_grasp 和插值节点，
-它们会不停地发 mode=4）、腕部相机、/fm9g_bbox_detect 服务（go2_brain）。第一次切重力补偿时用手托着臂。
+前提：官方 X5Controller 和插值节点（一键：scripts/start_debug_chain.sh；本节点的指令经 /arm_cmd_li，由插值节点限速）、
+腕部相机、/fm9g_bbox_detect 服务（go2_brain）。不要同时开官方 visual_grasp、go2_grasp、real_arm.launch.py。
+第一次切重力补偿时用手托着臂。
 """
 import argparse
 import sys
@@ -47,7 +48,7 @@ from modules.pose_estimate import (
     preprocess_cloud,
 )
 from modules.ros2 import poses
-from modules.ros2.arx_link import ArxLink, BACKEND_DIRECT
+from modules.ros2.arx_link import ArxLink, BACKEND_INTERPOLATED
 from modules.ros2.camera import (
     DEFAULT_INFO_TOPIC,
     DEFAULT_RAW_DEPTH_TOPIC,
@@ -122,7 +123,7 @@ class DragTeachNode(Node):
             gripper_max_width=self._arm_cfg["gripper_max_width"],
             gripper_open_cmd=self._arm_cfg["gripper_open_cmd"],
             gripper_close_cmd=self._arm_cfg["gripper_close_cmd"],
-            backend=BACKEND_DIRECT,
+            backend=BACKEND_INTERPOLATED,
         )
         self.bbox_client = self.create_client(BBoxDetect, "/fm9g_bbox_detect")
 

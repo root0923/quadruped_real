@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
 """真臂首次上电核对脚本（ROS2）：读取 /arm_status 并按需做小步运动测试。
 
-直接发 /arm_cmd 给方舟 X5Controller（切不了模式的后端不行），所以只开 X5Controller 时用，
-不要同时开官方 visual_grasp 和插值节点。
+指令经官方插值节点（robot_cmd_interpolation_node）限速后到 X5Controller，所以要先起 X5Controller 和插值节点
+（一键：scripts/start_debug_chain.sh），不要同时开官方 visual_grasp、go2_grasp、real_arm.launch.py。
+需要不限速的直发时加 --ros-args -p arm_backend:=direct（这时插值节点必须停掉）。
 
 用途：
   1. 监控 /arm_status（默认只读，不发任何控制指令）：抄录 Home 位姿 end_pos、记录峰值 joint_vel。
-  2. --step-z 0.03：在当前位置基础上发一次 mode=4（z 方向小幅移动），验证 z 轴朝向与单次下发是否走完。
+  2. --step-z 0.03：在当前位置基础上发一次 mode=4（z 方向小幅移动），验证 z 轴朝向。
   3. --test-gripper：按 go_arm.yaml 的 gripper_open_cmd / gripper_close_cmd 验证开合方向
      （"闭合"发的是抓握值 1.4，故意留缝，不是全闭）。
   4. --mode 3 / --mode 5：切重力补偿（可手拖）/ 关节位置保持，不拍照不估计，
      纯测拖动示教的模式部分。切 3 前请先扶住臂！
   5. --gripper-cmd 0~5：直接下发夹爪刻度（全闭=0，抓握闭合=1.4，张开=5.0），保持当前位姿不动。
-  6. --home：回 config/go_arm.yaml 的 pick_and_place_node.home_pose（mode=4 流式下发）。
-     速度用 --home-duration 控制：从当前位姿线性插值出路标（0.2s 一个）流式下发，
-     X5Controller 单发一条大步长目标不执行，官方 visual_grasp 也是定时重发的路子。
-     不是官方 mode=1 的 go_home_position。
+  6. --home：回 config/go_arm.yaml 的 pick_and_place_node.home_pose。只发一条 mode=4，
+     由插值节点限速推进。不是官方 mode=1 的 go_home_position。
 """
 import argparse
 import sys
@@ -33,7 +32,7 @@ from rclpy.node import Node
 
 from modules import config as cfg_mod
 from modules.ros2 import poses
-from modules.ros2.arx_link import ArxLink, BACKEND_DIRECT
+from modules.ros2.arx_link import ArxLink, BACKEND_INTERPOLATED
 
 MODE_NAMES = {
     0: "SOFT（松力，臂完全无力）",
@@ -55,9 +54,7 @@ def main(args=None):
     parser.add_argument("--gripper-cmd", type=float, default=None, metavar="0~5",
                         help="直接下发方舟夹爪刻度（全闭=0，张开=5.0），保持当前位姿不动")
     parser.add_argument("--home", action="store_true",
-                        help="回 config/go_arm.yaml 的 home_pose（mode=4），不是官方 mode=1 回零")
-    parser.add_argument("--home-duration", type=float, default=6.0,
-                        help="--home 的运动时长（秒），线性插值路标流式下发，越大越慢")
+                        help="回 config/go_arm.yaml 的 home_pose（mode=4，经插值节点限速），不是官方 mode=1 回零")
     parsed, ros_args = parser.parse_known_args(args)
 
     data = cfg_mod.load()
@@ -70,7 +67,7 @@ def main(args=None):
         gripper_max_width=arm_cfg["gripper_max_width"],
         gripper_open_cmd=arm_cfg["gripper_open_cmd"],
         gripper_close_cmd=arm_cfg["gripper_close_cmd"],
-        backend=BACKEND_DIRECT,
+        backend=BACKEND_INTERPOLATED,
     )
     spin = threading.Thread(target=rclpy.spin, args=(node,), daemon=True)
     spin.start()
@@ -103,16 +100,8 @@ def main(args=None):
         if parsed.home:
             target = cfg_mod.home_pose(data)
             T_target = poses.xyzrpy_to_matrix(target)
-            start = [float(v) for v in link.status().end_pos]
-            period = 0.2
-            steps = max(1, int(round(parsed.home_duration / period)))
-            input(f"即将用 {parsed.home_duration:.1f}s 匀速回 home_pose {target}"
-                  f"（mode=4，{steps} 个路标流式下发）。确认周边无障碍后回车: ")
-            for i in range(1, steps + 1):
-                a = i / steps
-                waypoint = [s + (t - s) * a for s, t in zip(start, target)]
-                link.send(4, poses.xyzrpy_to_matrix(waypoint))
-                time.sleep(period)
+            input(f"即将回 home_pose {target}（mode=4，经插值节点限速）。确认周边无障碍后回车: ")
+            link.move_to(T_target)
             ok = link.wait_until(T_target, tol=0.02, timeout=30.0, resend_period=0.5, resend=True)
             end_after = [float(v) for v in link.status().end_pos]
             if ok:

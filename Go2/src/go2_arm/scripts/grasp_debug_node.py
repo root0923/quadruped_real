@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""抓取调试节点（ROS2）：估计位姿 → 移动到目标上方和目标点（不闭合夹爪）→ 回车返回 Home。
+"""抓取调试节点（ROS2）：估计位姿 → 移动到目标上方和抓取点 → 回车闭合夹爪 → 回车返回 Home。
 
-用于验证标定、示教修正和到位精度，不经过 go2_grasp，自己向机械臂发指令。
-指令走 direct 链路（arm_cmd 直发 X5Controller），只起 open_single_arm.launch.py 就能跑，
-不要和官方 visual_grasp / go2_grasp 同时运行（两边都会发指令）。
+用于验证标定、示教修正、到位精度和夹持效果，不经过 go2_grasp，自己向机械臂发指令。
+指令经官方插值节点（robot_cmd_interpolation_node）限速后到 X5Controller，所以要先起 X5Controller 和插值节点
+（一键：scripts/start_debug_chain.sh）。不要同时开官方 visual_grasp、go2_grasp、real_arm.launch.py。
+需要不限速的直发时加 --ros-args -p arm_backend:=direct（这时插值节点必须停掉）。
 
 用法：
     ros2 run go2_arm grasp_debug_node.py --object 烟雾弹
@@ -44,7 +45,7 @@ from modules.pose_estimate import (
 )
 from modules.pose_estimate.symmetry import disambiguate_symmetric_grasp
 from modules.ros2 import poses
-from modules.ros2.arx_link import ArxLink, BACKEND_DIRECT
+from modules.ros2.arx_link import ArxLink, BACKEND_INTERPOLATED
 from modules.ros2.camera import (
     DEFAULT_INFO_TOPIC,
     DEFAULT_RAW_DEPTH_TOPIC,
@@ -108,7 +109,7 @@ class GraspDebugNode(Node):
             gripper_max_width=self._arm_cfg["gripper_max_width"],
             gripper_open_cmd=self._arm_cfg["gripper_open_cmd"],
             gripper_close_cmd=self._arm_cfg["gripper_close_cmd"],
-            backend=BACKEND_DIRECT,
+            backend=BACKEND_INTERPOLATED,
         )
         self.visualizer = GraspVisualizer(self)
         self.bbox_client = self.create_client(BBoxDetect, "/fm9g_bbox_detect")
@@ -260,7 +261,7 @@ class GraspDebugNode(Node):
         np.save(str(self.debug_dir / "00_depth_before_home.npy"), self.depth_image)
 
         T_home = poses.xyzrpy_to_matrix(self._home_pose)
-        # 全程张开夹爪，不闭合
+        # 到抓取位姿之前夹爪保持张开
         self.arm.set_gripper_width(self._grasp["gripper_open_width"])
         # 示教后臂停在手拖位姿，回 Home 是大跨度跳变，15s 不够
         self._move_and_wait(T_home, "回 Home", tol=0.03, timeout=30.0)
@@ -277,13 +278,18 @@ class GraspDebugNode(Node):
 
         self._move_and_wait(T_approach, "Approach（目标上方）", tol=0.02)
         self._input("已到目标上方。按回车下降到抓取点: ")
-        self._move_and_wait(T_target, "Descent（到达目标，不闭合夹爪）", tol=0.02)
+        self._move_and_wait(T_target, "Descent（到达抓取位姿）", tol=0.02)
 
-        self._input("已到目标位姿（夹爪保持张开）。检查完毕后按回车返回 Home: ")
+        self._input("已到抓取位姿。按回车闭合夹爪: ")
+        # 目标位姿不变，只是把新的夹爪值随指令带出去
+        self.arm.set_gripper_width(self._grasp["gripper_close_width"])
+        self.arm.move_to(T_target)
+        log(f"夹爪已闭合（开口 {self._grasp['gripper_close_width'] * 100:.1f} cm）")
 
+        self._input("检查夹持情况，按回车抬升并返回 Home（夹爪保持闭合）: ")
         self._move_and_wait(T_approach, "抬升回 Approach", tol=0.03)
         self._move_and_wait(T_home, "返回 Home", tol=0.03, timeout=30.0)
-        log("调试流程完成，已返回 Home。")
+        log("调试流程完成，已返回 Home，夹爪保持闭合。")
 
 
 def main(args=None):

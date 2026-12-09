@@ -1,0 +1,46 @@
+建议给当前版本打个标签，再按主题各开一个分支，互不混在一起：
+
+# 0) 基线：给队友拿走的这个版本起个名字
+git tag baseline-1209
+git push origin baseline-1209
+
+# 1) 机械臂链路改动
+git switch -c arm-chain
+# 改代码、真机验证，然后提交（可以分多次）
+git add <具体文件>
+git commit -m "调试节点改走官方插值节点"
+git push -u origin arm-chain
+
+# 2) 法向量实验：从 main 另开一个分支，和机械臂互不影响
+git switch main
+git switch -c grasp-fixed-normal
+# 改 axis_grasp.py，提交
+git add <具体文件>
+git commit -m "桌面法向量改为 base +z"
+git push -u origin grasp-fixed-normal
+
+# 3) 回退：本地切回基线
+git switch main
+# 或只要基线版的某一个文件（不改动当前工作区）
+git show baseline-1209:Go2/src/go2_arm/modules/geometric/axis_grasp.py > /tmp/axis_grasp.py
+
+# 4) 真机验证通过后合进 main
+git switch main
+git pull
+git merge arm-chain
+git push
+
+# 5) 已经合进 main 才发现效果不好：用 revert 撤销
+git revert <那个提交>
+git push
+
+法向量那个分支效果不好就不合并，分支留着或删掉都行，main 不受影响。
+
+几条要注意的：
+
+- 切分支前先提交。 带着未提交的改动切分支，改动会跟着走，容易把两个主题混在一起。实在要先放下，用 git stash，切回来再 git stash pop。
+- 合并后只用 revert 撤销。 队友已经拉过 main 之后，不要 git reset 或强推。
+- 少碰两边都会改的文件。 go2_brain.py、README.md、env.sh、build.sh 导航那边也可能要改。必须改时和代码一起提交，别大段重排，冲突好解。
+- 真机上的回退。 如果 NX 上那份不是 git 仓库（之前我们是 scp 同步的），回退就是把第 3 步导出的基线文件拷回去。等机器人开机我再确认。
+
+法向量这个如果想在真机上反复对比，还有一个办法：做成 go_arm.yaml 里的一个开关。现在代码里平面拟合和 fallback 两条路都在，回退就是改一行配置。定下来之后再删掉没选的那条路。

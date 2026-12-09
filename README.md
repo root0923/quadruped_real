@@ -81,13 +81,13 @@ sudo bash ~/jezetek/ARX_X5/ARX_CAN/arx_can/arx_can1.sh
 | 1 | GO_HOME | 回官方配置的 `go_home_position` | X5Controller 手柄按键可触发；我们的代码不直接用 |
 | 2 | PROTECT | 保护态（异常/过流自锁） | 库自动进入，不主动用 |
 | 3 | G_COMPENSATION | 重力补偿，人手可拖（拖动示教） | `drag_teach_node` 流程中段；**插值节点 Ctrl-C 退出时也会自动发**（停链路后臂会变软，扶住） |
-| 4 | END_CONTROL | 末端 xyzrpy 位姿控制 | `commissioning_check --step-z`；正式抓取链路经插值节点全程使用 |
+| 4 | END_CONTROL | 末端 xyzrpy 位姿控制 | 调试工具（`grasp_debug_node`、`commissioning_check`、`drag_teach_node` 回 Home）和正式抓取链路都用它，指令经插值节点限速 |
 | 5 | POSITION_CONTROL | 关节位置保持（臂变无法拖动） | `drag_teach_node` 收尾；`commissioning_check` 夹爪测试；launch 启动后 `go2_grasp` 先钉住当前位姿 |
 
 两条上电/协议行为（2026-12-06 真机实测）：
 
 - **X5Controller 上电夹爪自动收到最紧**（库初始化行为）；夹爪全闭 = 刻度 0，抓握闭合 = 1.4（故意留缝）。**1.4 是赛方真机 demo 的经验值**（`Go2/src/go_arm/src/go2_grasp.cpp:85` 的 `kOpen=5.0 / kClose=1.4`，官方抓手电筒/手雷/烟雾弹调出来的），我们的 `gripper_close_cmd: 1.4` 直接沿用；实物示教时若夹不住/夹太紧再微调该值。
-- **每条 `/arm_cmd` 必须携带夹爪值**（控制器每次回调都 `setCatch`），我们所有直连指令默认携带张开 5.0——所以切模式/小步测试后夹爪会自动张开，属预期。
+- **每条 `/arm_cmd` 必须携带夹爪值**（控制器每次回调都 `setCatch`），我们调试工具发的指令默认携带张开 5.0——所以切模式/小步测试后夹爪会自动张开，属预期。
 
 ### 4. 正式运行
 
@@ -106,18 +106,25 @@ ros2 run go2_brain go2_brain.py --ros-args -p vlm_url:=http://<服务器IP>:8000
 
 ### 5. 上电核对 / 示教 / 调试（单工具，不需要调度节点）
 
-```bash
-ros2 run go_arm commissioning_check.py                  # 只读监控 /arm_status（end_pos / joint_vel）
-ros2 run go_arm commissioning_check.py --step-z 0.03    # 小步验证 z 轴方向与 mode=4（直连 X5Controller）
-ros2 run go_arm commissioning_check.py --test-gripper   # 夹爪张开→闭合→张开（直连）
+先起调试链路：CAN、X5Controller、官方插值节点、RealSense、go2_brain（提供 bbox 服务），各占一个 tmux 窗口。进入会话后在 `can` 窗口输 sudo 密码，其余窗口自动依次启动；`tools` 窗口等整条链路就绪后给出一个 source 好 `env.sh` 的终端，在那里跑下面的工具。
 
-ros2 run go_arm drag_teach_node.py --object 手电筒      # 拖动示教（直连模式：只需 X5Controller + RealSense + /fm9g_bbox_detect）
-ros2 run go_arm grasp_debug_node.py --object 烟雾弹     # 抓取调试（走官方链路：不闭爪，回车即回 Home）
-ros2 run go_arm gripper_control.py                      # 交互控制夹爪（需要 go2_grasp 在跑，发 /gripper/target）
-ros2 run go_arm save_pointcloud.py                      # 采集真实物体点云模板
+```bash
+bash ~/jezetek/Go2/src/go2_arm/scripts/start_debug_chain.sh          # --help 看选项
 ```
 
-> 注意：`commissioning_check` / `drag_teach_node` 是**直连模式**（自己发 `/arm_cmd`），运行时**只能有 X5Controller**，不能和 `real_arm.launch.py`（插值 + visual_grasp）同时跑，否则两个发布者打架。`grasp_debug_node` / `gripper_control` 走官方链路，需要 launch 在跑。
+```bash
+ros2 run go2_arm commissioning_check.py                  # 只读监控 /arm_status（end_pos / joint_vel）
+ros2 run go2_arm commissioning_check.py --step-z 0.03    # 小步验证 z 轴方向与 mode=4
+ros2 run go2_arm commissioning_check.py --test-gripper   # 夹爪张开→闭合→张开
+ros2 run go2_arm commissioning_check.py --home           # 回 home_pose（经插值节点限速）
+
+ros2 run go2_arm drag_teach_node.py --object 手电筒      # 拖动示教
+ros2 run go2_arm grasp_debug_node.py --object 烟雾弹     # 抓取调试：走到抓取点 → 回车闭合夹爪 → 回车抬升并回 Home
+ros2 run go2_arm gripper_control.py                      # 交互控制夹爪（需要 go2_grasp 在跑，发 /gripper/target）
+ros2 run go2_arm save_pointcloud.py                      # 采集真实物体点云模板
+```
+
+> 注意：`commissioning_check` / `drag_teach_node` / `grasp_debug_node` 的指令都经**官方插值节点**限速（发 `/arm_cmd_li`），所以需要 X5Controller 和 `robot_cmd_interpolation_node` 在跑，运动速度和正式链路一样（末端 0.15 m/s）。不要和 `real_arm.launch.py` 同时开：官方 `visual_grasp` 会不停地发 mode=4，打断拖动示教，`go2_grasp` 会盖掉调试节点的目标。确实需要不限速直发时加 `--ros-args -p arm_backend:=direct`，这时必须先停掉插值节点。`gripper_control` 需要 `go2_grasp` 在跑。
 
 ### 6. 本地自动化测试（不接硬件）
 
@@ -126,11 +133,14 @@ ros2 run go_arm save_pointcloud.py                      # 采集真实物体点�
 python3 -m unittest discover -s tests -p "test_*.py" -v
 
 # ROS2 假环境端到端（先 source env.sh；默认 ROS_DOMAIN_ID=42 隔离）
-python3 tests/ros2_dryrun_go_arm.py    # 4 步：示教/调试/抓取状态机/回位后二次抓取
+python3 tests/ros2_dryrun_go_arm.py    # 5 步：插值节点没起时报错/示教/调试（含闭合夹爪）/抓取状态机/回位后二次抓取
 python3 tests/ros2_dryrun_brain.py     # 6 步：HTTP 解析/BBOX 服务/导航/抓取/输入循环/服务器挂掉
 ```
 
-2026-12-06 状态：以上测试本地 61 单测 + 真机 Foxy 上 4/4 与 6/6 全部通过（无硬件）。
+`ros2_dryrun_go_arm.py` 会起**真的**官方 `robot_cmd_interpolation_node` 和 C++ `go2_grasp`，机械臂、相机、BBOX 服务是假的。
+运行前本 ROS 域里不能有别的插值节点，否则测试一开始就报错。
+
+2026-12-09 状态：61 单测和 `ros2_dryrun_go_arm.py` 5 步在本机 ROS2 Humble 上通过（无硬件）；NX 上的 Foxy 还没重跑，`ros2_dryrun_brain.py` 还是 12-06 的结果。
 
 ---
 
@@ -157,7 +167,8 @@ python3 tests/ros2_dryrun_brain.py     # 6 步：HTTP 解析/BBOX 服务/导航/
 
 | 名称 | 类型 | 方向 | 说明 |
 |---|---|---|---|
-| `/arm_cmd` | `arx5_arm_msg/RobotCmd` | 直连工具（commissioning/示教）→ `X5Controller` | 仅直连模式使用；正式链路不碰 |
+| `/arm_cmd_li` | `arx5_arm_msg/RobotCmd` | 调试工具（示教/调试/上电核对）→ `robot_cmd_interpolation_node` | 调试工具的指令入口（`arm_backend:=interpolated`） |
+| `/arm_cmd` | `arx5_arm_msg/RobotCmd` | `robot_cmd_interpolation_node` → `X5Controller` | 插值节点限速后的指令；只有显式选 `arm_backend:=direct` 时调试工具才直接发它 |
 | `/arm_status` | `arx5_arm_msg/RobotStatus` | `X5Controller` → 各节点 | 方舟反馈（`end_pos`/`joint_pos`/`joint_vel`） |
 | `/end_effector/pose` | `std_msgs/Float32MultiArray` | 插值节点 → visual_grasp | 限速后的末端目标 xyzrpy |
 | `/arm/target_pose` | `std_msgs/Float32MultiArray` | `go2_grasp`(C++) → visual_grasp | 官方链路入口，xyz+rpy（米/弧度） |
