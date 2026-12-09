@@ -111,12 +111,9 @@ geometric:
     烟雾弹: smoke_grenade_correction.npy
 
   # ==================== axis_grasp 算法参数（仿真调优值，真机实测后调）===================
-  # 场景点到对齐模板的最近距离: <template_obj_dist 判为物体, >template_table_dist 判为桌面
+  # 场景点到对齐模板的最近距离: <template_obj_dist 判为物体
   # (实测距离分布双峰: 物体 0~5mm, 桌面 8~20mm, 中间空档)
   template_obj_dist: 0.004
-  template_table_dist: 0.010
-  min_table_points: 30        # 桌面点少于该数则放弃拟合, 用 base +z 方向 fallback
-  contact_remove_dist: 0.002  # 物体点中距桌面小于该值的接触带剔除（米）
   min_object_points: 200      # 模板 mask 后物体点云最少点数
 
   # 长轴估计: 方向 PCA; 位置: 逐轴向 bin 半径散度最小化
@@ -134,7 +131,7 @@ geometric:
   axis_normal_degeneracy_cos: 0.85
 
   # TCP 映射: 最终姿态 R_base_tcp = R_base_obj @ r_obj_tcp。
-  # 物体系: x=长轴(指向头部), z=桌面法向量(上), y=n×x。
+  # 物体系: x=长轴(指向头部), z=竖直向上(base +z), y=n×x。
   # 现值含义: TCP 的 x 沿长轴指向尾部, z 朝上, 夹爪闭合方向落在 TCP 的 y（垂直于长轴夹筒身）。
   # 若夹爪方向不对可换轴/翻符号（保持右手系 det=+1）。
   r_obj_tcp: [[-1, 0, 0], [0, -1, 0], [0, 0, 1]]

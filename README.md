@@ -140,7 +140,7 @@ python3 tests/ros2_dryrun_brain.py     # 6 步：HTTP 解析/BBOX 服务/导航/
 `ros2_dryrun_go_arm.py` 会起**真的**官方 `robot_cmd_interpolation_node` 和 C++ `go2_grasp`，机械臂、相机、BBOX 服务是假的。
 运行前本 ROS 域里不能有别的插值节点，否则测试一开始就报错。
 
-2026-12-09 状态：61 单测和 `ros2_dryrun_go_arm.py` 5 步在本机 ROS2 Humble 上通过（无硬件）；NX 上的 Foxy 还没重跑，`ros2_dryrun_brain.py` 还是 12-06 的结果。
+2026-12-10 状态：67 单测和 `ros2_dryrun_go_arm.py` 5 步在本机 ROS2 Humble 上通过（无硬件）；NX 上的 Foxy 还没重跑，`ros2_dryrun_brain.py` 还是 12-06 的结果。
 
 ---
 

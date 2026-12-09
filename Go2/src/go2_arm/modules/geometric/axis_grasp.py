@@ -5,19 +5,22 @@
 ICP对这类物体的解不唯一（绕轴任意旋转都能对上侧面点云），因此不用模板配准，
 直接从场景几何构造确定性位姿：
 
-  1. 模板mask分割: 场景点离对齐模板近(<TEMPLATE_OBJ_DIST)的为手电筒,
-     远(>TEMPLATE_TABLE_DIST)的为桌面（roll歧义不影响mask, 圆柱自身对称）
-  2. 桌面点最小二乘平面拟合 → 桌面法向量n（法向指向相机一侧）
-  3. 物体点剔除贴近桌面的接触带
-  4. 长轴估计：
+  1. 模板mask分割: 场景点离对齐模板近(<TEMPLATE_OBJ_DIST)的为物体
+     （roll歧义不影响mask, 圆柱自身对称）。模板只覆盖物体表面一部分，桌面点
+     离模板远，在这一步就被分走了，所以不再做桌面平面拟合和接触带剔除
+  2. 长轴估计：
      - 方向: PCA（细长物体最大特征向量，方向足够准）
      - 位置: 逐轴向bin"半径散度最小化"——回转体在正确轴心下同一轴向
        位置的所有点半径相同，轴心偏移会使bin内半径发散（2参数优化）
-  5. 抓取中心: 物体点在拟合轴上垂足的均值（垂足都在轴上）
-  6. 沿轴半径轮廓（直接用提取的物体点云计算）→ 头尾判定
+  3. 抓取中心: 物体点在拟合轴上垂足的均值（垂足都在轴上）
+  4. 沿轴半径轮廓（直接用提取的物体点云计算）→ 头尾判定
      （端部偏离主体半径更大的一端为头）→ +a指向头部
-  7. 物体系: x=+a(指向头部), z=+n(上), y=n×x
-  8. T_base_tcp = T_base_cam @ T_cam_obj @ T_obj_tcp
+  5. 物体系: x=+a(指向头部), z=+n(竖直向上=base +z), y=n×x
+  6. T_base_tcp = T_base_cam @ T_cam_obj @ T_obj_tcp
+
+n 直接取 base 系 +z，不做桌面平面拟合：桌面点只来自 bbox 外扩的一小块，拟合出的
+法向容易抖动，会直接变成 TCP 倾角，示教修正吸不掉；固定竖直向量只有固定偏差
+（机身相对桌面的固定倾角），示教修正能吸收。
 
 所有点云计算在camera（光学）坐标系下进行，最后经T_base_cam转到base系。
 """
@@ -35,9 +38,6 @@ from modules.config import geometric_settings, load
 # 算法常量来自 config/go_arm.yaml 的 geometric 段，模块加载时读取一次
 _GEO = geometric_settings(load())
 TEMPLATE_OBJ_DIST = _GEO["template_obj_dist"]
-TEMPLATE_TABLE_DIST = _GEO["template_table_dist"]
-MIN_TABLE_POINTS = _GEO["min_table_points"]
-CONTACT_REMOVE_DIST = _GEO["contact_remove_dist"]
 MIN_OBJECT_POINTS = _GEO["min_object_points"]
 PROFILE_BINS = _GEO["profile_bins"]
 PROFILE_SMOOTH_WINDOW = _GEO["profile_smooth_window"]
@@ -50,20 +50,20 @@ R_OBJ_TCP = _GEO["r_obj_tcp"]
 TCP_OFFSET_OBJ = _GEO["tcp_offset_obj"]
 
 
-# ==================== Step 1: 模板mask分割 + 桌面拟合 ====================
+# ==================== Step 1: 模板mask分割 ====================
 
 def segment_by_template(
     cloud: np.ndarray,
     template_aligned: np.ndarray,
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray, dict]:
+) -> Tuple[np.ndarray, dict]:
     """
-    用对齐后的模板点云把场景点分成手电筒/桌面两部分。
+    用对齐后的模板点云从场景里取出物体点。
 
     模板配准对手电筒存在roll歧义（连续轴对称），但不影响本步骤：
     圆柱关于长轴对称，粗对齐后模板与实际筒身仍重合。
 
     Returns:
-        (object_cloud, table_cloud, dists, info)
+        (object_cloud, info)
     """
     ktree = o3d.geometry.KDTreeFlann(
         o3d.geometry.PointCloud(
@@ -74,51 +74,16 @@ def segment_by_template(
     dists = np.sqrt(d2)
 
     obj_mask = dists < TEMPLATE_OBJ_DIST
-    table_mask = dists > TEMPLATE_TABLE_DIST
 
     object_cloud = cloud[obj_mask]
-    table_cloud = cloud[table_mask]
 
     info = {
         "object_point_count": int(obj_mask.sum()),
-        "table_point_count": int(table_mask.sum()),
         "dist_median_mm": float(np.median(dists) * 1000),
     }
     log.info(f"[geometric] 模板mask: 物体{obj_mask.sum()}点 / "
-                  f"桌面{table_mask.sum()}点 / 共{len(cloud)}点 "
-                  f"(中位距离{info['dist_median_mm']:.1f}mm)")
-    return object_cloud, table_cloud, dists, info
-
-
-def fit_table_plane(
-    table_cloud: np.ndarray,
-) -> Tuple[np.ndarray, float, dict]:
-    """
-    桌面点最小二乘平面拟合（SVD）。
-
-    法向量符号约定：指向相机一侧（camera系下相机位于原点）。
-
-    Returns:
-        (normal, d, info)  平面方程: p·n + d = 0
-    """
-    centroid = table_cloud.mean(axis=0)
-    d = table_cloud - centroid
-    _, _, vt = np.linalg.svd(d, full_matrices=False)
-    normal = vt[2] / np.linalg.norm(vt[2])
-    # 相机在原点，法向量指向相机: n · (0 - centroid) > 0
-    if normal @ (-centroid) < 0:
-        normal = -normal
-    dd = -float(normal @ centroid)
-    resid_mean = float(np.abs(d @ normal).mean())
-
-    info = {
-        "plane_residual_mean_mm": resid_mean * 1000,
-        "plane_point_count": int(len(table_cloud)),
-    }
-    log.info(f"[geometric] 桌面拟合: {len(table_cloud)}点, "
-                  f"残差均值{resid_mean*1000:.2f}mm, "
-                  f"法向(camera系)={normal.round(4)}")
-    return normal, dd, info
+             f"共{len(cloud)}点 (中位距离{info['dist_median_mm']:.1f}mm)")
+    return object_cloud, info
 
 
 # ==================== Step 2: 长轴估计 ====================
@@ -291,16 +256,16 @@ def orient_axis_by_end_deviation(axis: np.ndarray, t_centers: np.ndarray,
 
 def build_object_frame(a: np.ndarray, n: np.ndarray) -> np.ndarray:
     """
-    物体系旋转矩阵（列向量）: x=+a(头部), z=+n(上), y=z×x
+    物体系旋转矩阵（列向量）: x=+a(头部), z=+n(竖直向上), y=z×x
 
     Raises:
-        RuntimeError: a与n接近平行（手电筒立在桌上），投影退化
+        RuntimeError: a与n接近平行（物体立在桌上），投影退化
     """
     dot = float(a @ n)
     if abs(dot) > AXIS_NORMAL_DEGENERACY_COS:
         raise RuntimeError(
-            f"长轴与桌面法向量近平行(|a·n|={abs(dot):.3f})，"
-            f"手电筒可能立放，b轴投影退化")
+            f"长轴与竖直方向近平行(|a·n|={abs(dot):.3f})，"
+            f"物体可能立放，b轴投影退化")
     x = a - dot * n
     x /= np.linalg.norm(x)
     z = n / np.linalg.norm(n)
@@ -317,12 +282,12 @@ def estimate_flashlight_grasp_pose(
     save_dir: Optional[Path] = None,
 ) -> dict:
     """
-    从场景点云（camera系，含少量桌面）直接估计手电筒TCP位姿。
+    从场景点云（camera系）估计手电筒TCP位姿。
 
     Args:
         cloud_cam: (N,3) 预处理后的场景点云（camera光学系）
         template_aligned_cam: (M,3) 已配准到当前场景的模板点云
-            （camera光学系，仅用于分割mask，其位姿不参与抓取计算）
+            （camera光学系，仅用于取出物体点，其位姿不参与抓取计算）
         T_base_cam: (4,4) camera → base 变换
         save_dir: 中间结果保存目录（可选）
 
@@ -331,7 +296,6 @@ def estimate_flashlight_grasp_pose(
           T_base_tcp    最终TCP位姿(base系)
           T_base_obj    物体系位姿(base系, 原点在长轴上)
           axis_base     长轴方向(base系, +指向头部)
-          normal_base   桌面法向量(base系)
           center_cam    轴上质心(camera系)
           diagnostics   各步中间量
     """
@@ -346,57 +310,37 @@ def estimate_flashlight_grasp_pose(
 
     try:
         # Step 1: 模板mask分割
-        object_cloud, table_cloud, _, mask_info = segment_by_template(
+        object_cloud, mask_info = segment_by_template(
             cloud_cam, template_aligned_cam)
         artifacts["object_cloud_cam"] = object_cloud
-        artifacts["table_cloud_cam"] = table_cloud
         if object_cloud.shape[0] < MIN_OBJECT_POINTS:
             raise RuntimeError(
                 f"模板mask后物体点云过少: {object_cloud.shape[0]}，"
                 f"模板配准可能失败")
 
-        # Step 2: 桌面平面拟合
-        if table_cloud.shape[0] >= MIN_TABLE_POINTS:
-            n_cam, d_plane, plane_info = fit_table_plane(table_cloud)
-            if plane_info["plane_residual_mean_mm"] > 3.0:
-                log.warning("[geometric] 桌面拟合残差偏大，"
-                              "桌面点可能混入物体点")
-            # Step 3: 剔除物体点中贴近桌面的接触带
-            contact = np.abs(object_cloud @ n_cam + d_plane)
-            kept = contact > CONTACT_REMOVE_DIST
-            if kept.sum() >= MIN_OBJECT_POINTS:
-                log.info(f"[geometric] 接触带剔除: "
-                              f"{len(object_cloud)-int(kept.sum())}点, "
-                              f"剩余{int(kept.sum())}点")
-                object_cloud = object_cloud[kept]
-                artifacts["object_cloud_cam"] = object_cloud
-        else:
-            # 桌面点不足时fallback: base +z在camera系下的方向
-            n_cam = T_base_cam[:3, :3].T @ np.array([0.0, 0.0, 1.0])
-            n_cam /= np.linalg.norm(n_cam)
-            plane_info = {"plane_point_count": int(table_cloud.shape[0]),
-                          "plane_residual_mean_mm": None}
-            log.warning(f"[geometric] 桌面点不足({table_cloud.shape[0]})，"
-                      "使用base +z方向作为法向量fallback")
+        # Step 2: 竖直方向 = base +z（臂基座 z 轴朝上）在camera系下的方向
+        n_cam = T_base_cam[:3, :3].T @ np.array([0.0, 0.0, 1.0])
+        n_cam /= np.linalg.norm(n_cam)
+        log.info(f"[geometric] 物体系 z 轴取 base +z（camera系）: {n_cam.round(4)}")
 
-        # Step 4: 长轴拟合（PCA方向 + 散度最小化轴心）
+        # Step 3: 长轴拟合（PCA方向 + 散度最小化轴心）
         axis, center_pca, axis_info = fit_axis(object_cloud)
         # 抓取中心 = 物体点在轴上垂足的均值（垂足均在轴上；与反射补全质心严格等价）
         t_axis = (object_cloud - center_pca) @ axis
         center = center_pca + axis * t_axis.mean()
         log.info(f"[geometric] 长轴(camera系): {axis.round(4)}")
 
-        # Step 5: 头尾判定（端部偏离判据，直接用物体点）
+        # Step 4: 头尾判定（端部偏离判据，直接用物体点）
         t_centers, radii = radius_profile(object_cloud, axis, center)
         axis, sign_info = orient_axis_by_end_deviation(axis, t_centers, radii)
 
-        # Step 6: 物体系（camera系下构造）
+        # Step 5: 物体系（camera系下构造）
         R_cam_obj = build_object_frame(axis, n_cam)
         T_cam_obj = np.eye(4)
         T_cam_obj[:3, :3] = R_cam_obj
         T_cam_obj[:3, 3] = center
 
-        # Step 7: TCP位姿
+        # Step 6: TCP位姿
         T_obj_tcp = np.eye(4)
         T_obj_tcp[:3, :3] = R_OBJ_TCP
         T_obj_tcp[:3, 3] = TCP_OFFSET_OBJ
@@ -407,7 +351,6 @@ def estimate_flashlight_grasp_pose(
         # base系诊断量
         R_base_cam = T_base_cam[:3, :3]
         axis_base = R_base_cam @ axis
-        normal_base = R_base_cam @ n_cam
 
         length = float(2 * np.abs(t_centers).max()) if len(t_centers) else 0.0
         if len(radii):
@@ -420,11 +363,9 @@ def estimate_flashlight_grasp_pose(
             "T_base_tcp": T_base_tcp,
             "T_base_obj": T_base_obj,
             "axis_base": axis_base,
-            "normal_base": normal_base,
             "center_cam": center,
             "diagnostics": {
                 **mask_info,
-                **plane_info,
                 **axis_info,
                 **sign_info,
                 "t_centers": t_centers,
@@ -459,14 +400,13 @@ def _save_results(result: dict, save_dir: Path, error: Optional[str] = None):
 
     _ply("input_cloud_cam", [0.6, 0.6, 0.6], "09_input_cloud_cam.ply")
     _ply("object_cloud_cam", [1, 0, 0], "10_object_cloud_cam.ply")
-    _ply("table_cloud_cam", [0.4, 0.4, 1.0], "11_table_cloud_cam.ply")
 
     error_path = save_dir / "00_error.txt"
     if error is None:
         error_path.unlink(missing_ok=True)
-        poses = [k for k in ("T_base_tcp", "T_base_obj", "axis_base", "normal_base")
+        poses = [k for k in ("T_base_tcp", "T_base_obj", "axis_base")
                  if k in result]
-        if len(poses) == 4:
+        if len(poses) == 3:
             np.savez(save_dir / "12_grasp_result.npz", **{k: result[k] for k in poses})
     else:
         error_path.write_text(error + "\n", encoding="utf-8")
